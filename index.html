@@ -612,9 +612,12 @@
       <!-- STEP 4: Suno AI Export Panel -->
       <section id="suno-panel" class="studio-card rounded-2xl p-4 sm:p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex items-center gap-2.5">
+          <div class="flex items-center gap-2.5 flex-wrap">
             <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 text-stone-950 font-display font-bold text-xs flex items-center justify-center shrink-0 shadow-sm shadow-amber-500/30">4</span>
             <h2 class="font-semibold text-sm sm:text-base text-amber-50">Dữ Liệu Xuất Sang Suno AI</h2>
+            <span id="suno-quality-pill" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              ✓ Chuẩn Suno • Sạch rác
+            </span>
           </div>
 
           <button id="btn-copy-all-suno" type="button"
@@ -1325,8 +1328,37 @@ w: Sài Gòn rực rỡ | trong từng nhịp tim | cháy hết tuổi trẻ | n
       // =========================================================
       // 5. SUNO LYRICS FILTER (HIDE CHORDS + DIALECT PHONETICS)
       // =========================================================
+      function sanitizeSunoText(text) {
+        return (text || '')
+          .replace(/[\u{1F300}-\u{1FAFF}]/gu, '')
+          .replace(/^\s*(Lời bài hát|Lyrics|Ghi chú|Note)\s*:\s*/gim, '')
+          .replace(/[ \t]+/g, ' ')
+          .replace(/\n{3,}/g, '\n\n')
+          .trim();
+      }
+
+      function updateInlineSunoQuality(text) {
+        const pill = document.getElementById('suno-quality-pill');
+        if (!pill) return;
+        const lines = (text || '').split('\n').map(l => l.trim()).filter(l => l && !/^\[.*\]$/.test(l));
+        const hasStruct = /\[\s*Verse/i.test(text || '') && /\[\s*Chorus/i.test(text || '');
+        const totalSyl = lines.reduce((acc, l) => {
+          const w = l.replace(/\([^)]*\)/g, '').replace(/[.,!?;:"'—–-]/g, ' ').trim();
+          return acc + (w ? w.split(/\s+/).length : 0);
+        }, 0);
+        const avg = lines.length ? (totalSyl / lines.length).toFixed(1) : '0';
+        const hasDigits = lines.some(l => /\d/.test(l));
+        if (hasStruct && !hasDigits && lines.length >= 4) {
+          pill.textContent = `✓ Chuẩn Suno • TB ${avg} âm/câu`;
+          pill.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        } else {
+          pill.textContent = `TB ${avg} âm/câu • Đã lọc rác`;
+          pill.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+        }
+      }
+
       function formatSunoLyrics(rawText) {
-        let out = rawText || '';
+        let out = sanitizeSunoText(rawText);
         if (el.chkHideChords.checked) {
           // Strip inline chord markers like (Am), (Dm7), (E7), (F#m), (C/G)
           out = out.replace(/\([A-G][#b]?(?:m|maj|min|dim|aug|sus|add)?[0-9]?(?:\/[A-G][#b]?)?\)\s*/g, '');
@@ -1337,7 +1369,9 @@ w: Sài Gòn rực rỡ | trong từng nhịp tim | cháy hết tuổi trẻ | n
             out = out.replace(regex, replacement);
           }
         }
-        return out.trim();
+        out = out.trim();
+        updateInlineSunoQuality(out);
+        return out;
       }
 
       function updateTelemetry() {
@@ -1874,12 +1908,17 @@ w: Sài Gòn rực rỡ | trong từng nhịp tim | cháy hết tuổi trẻ | n
 
         setBusy(true, 'Đang sáng tác lời bài hát...');
         try {
-          const prompt = `Bạn là nhạc sĩ sáng tác ca khúc Việt Nam chuyên nghiệp.
-Hãy viết lời bài hát hoàn chỉnh (gồm [Verse 1], [Chorus], [Verse 2], [Chorus]) theo yêu cầu:
-- Ý tưởng: ${idea}
+          const prompt = `Bạn là nhạc sĩ sáng tác ca khúc Việt Nam chuyên nghiệp và chuyên gia tối ưu lời hát cho Suno AI.
+Hãy viết lời bài hát hoàn chỉnh, sâu sắc, ĐẠT CHUẨN NGAY TRONG 1 LẦN TẠO theo cấu hình:
+- Ý tưởng trọng tâm: ${idea}
 - Thể loại: ${el.selectGenre.value}
 - Làn điệu dân ca (nếu có): ${el.selectFolk.value || 'Không'}
-- Ngôn ngữ: Tiếng Việt giàu hình ảnh, đúng vần điệu, dễ hát.`;
+
+QUY TẮC CHẤT LƯỢNG NGHIÊM NGẶT (TRÁNH DƯ THỪA & RÁC):
+1. Bám sát 100% trọng tâm ý tưởng, mỗi câu mang hình ảnh/cảm xúc đắt giá, tuyệt đối không viết sáo rỗng hay lặp ý thừa.
+2. Cấu trúc gọn chuẩn: [Verse 1], [Chorus], [Verse 2], [Chorus], [Outro].
+3. Cân đối độ dài 6–10 âm tiết/câu (gọn nhịp để Suno AI hát mượt, không hụt hơi), vần cuối tự nhiên, phân bổ thanh bằng-trắc uyển chuyển.
+4. Sạch tuyệt đối: KHÔNG chèn emoji, KHÔNG dùng chữ số (viết bằng chữ), KHÔNG thêm lời giải thích hay bình luận ngoài lề.`;
 
           const schema = {
             type: 'OBJECT',
@@ -1950,10 +1989,10 @@ Hãy sáng tác và phổ nhạc theo cấu hình sau:
 - Vùng miền: ${region}
 - Nhạc cụ phối khí: ${instruments}
 
-YÊU CẦU ĐẦU RA NGHIÊM NGẶT:
-1. "abc_notation": Chuỗi ABC Notation hợp lệ 100% cho thư viện abcjs, bắt buộc có đủ X:1, T:, C:AI Music Studio, M:, L:1/8, Q:, K:, hợp âm đặt trong ngoặc kép (VD: "Am"), mỗi dòng nhạc có dòng lời w: tương ứng khớp số âm tiết, số phách mỗi ô nhịp chính xác.
-2. "suno_style": Chuỗi tiếng Anh tối ưu cho ô Style of Music của Suno AI (dưới 200 ký tự), ghi rõ thể loại, BPM, nhạc cụ, chất giọng và vùng miền.
-3. "suno_lyrics": Lời bài hát đầy đủ cho Suno AI có gắn metatags ([Intro], [Verse 1], [Chorus], [Outro], chỉ dẫn nhạc cụ & cảm xúc) và đặt hợp âm trong ngoặc đơn (Am), (Dm) ở đầu mỗi câu để bộ lọc có thể ẩn/hiện.`;
+YÊU CẦU CHUYÊN SÂU NGHIÊM NGẶT (CHUẨN NGAY 1 LẦN TẠO, KHÔNG RÁC):
+1. "suno_lyrics": Sáng tác/chỉnh biên lời bài hát cực kỳ sắc nét, bám sát đúng trọng tâm ý tưởng, không lan man dư thừa. Mỗi câu cân đối 6–10 âm tiết (khớp nhịp thể loại để Suno hát mượt, không dính chữ), vần điệu tự nhiên. Dùng metatags chuẩn ngắn gọn ([Intro], [Verse 1], [Verse 2], [Chorus], [Outro]), đặt hợp âm trong ngoặc đơn (Am), (Dm) ở đầu câu để bộ lọc tự ẩn. TUYỆT ĐỐI KHÔNG chèn emoji, chữ số thô, ký tự rác hay lời giải thích.
+2. "abc_notation": Chuỗi ABC Notation hợp lệ 100% cho abcjs, đủ header X:1, T:, C:AI Music Studio, M:, L:1/8, Q:, K:, hợp âm trong ngoặc kép (VD: "Am"), tổng số phách từng ô nhịp chuẩn xác và dòng lời w: khớp sát lời chính ở trên.
+3. "suno_style": Chuỗi tiếng Anh cô đọng dưới 200 ký tự cho ô Style of Music của Suno AI, ghi rõ thể loại, BPM, nhạc cụ, chất giọng và vùng miền.`;
 
           const schema = {
             type: 'OBJECT',
@@ -2220,17 +2259,14 @@ Giọt Lệ Đài Trang - 04:20
 Duyên Phận Miền Tây - 04:45`;
 
       function switchMainTab(tab) {
-        const isSeo = tab === 'seo';
-        seoEl.mainGrid.classList.toggle('hidden', isSeo);
-        seoEl.seoWorkspace.classList.toggle('hidden', !isSeo);
+        seoEl.mainGrid.classList.toggle('hidden', tab !== 'studio');
+        seoEl.seoWorkspace.classList.toggle('hidden', tab !== 'seo');
 
-        if (isSeo) {
-          seoEl.tabBtnSeo.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-amber-400 to-orange-500 text-stone-950 shadow-sm transition';
-          seoEl.tabBtnStudio.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-stone-300 hover:text-amber-200 hover:bg-[#221c2e] transition';
-        } else {
-          seoEl.tabBtnStudio.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-amber-400 to-orange-500 text-stone-950 shadow-sm transition';
-          seoEl.tabBtnSeo.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-stone-300 hover:text-amber-200 hover:bg-[#221c2e] transition';
-        }
+        const activeCls = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-amber-400 to-orange-500 text-stone-950 shadow-sm transition';
+        const idleCls = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-stone-300 hover:text-amber-200 hover:bg-[#221c2e] transition';
+
+        seoEl.tabBtnStudio.className = tab === 'studio' ? activeCls : idleCls;
+        seoEl.tabBtnSeo.className = tab === 'seo' ? activeCls : idleCls;
       }
 
       function removeDiacritics(str) {
