@@ -211,9 +211,10 @@
 
         <select id="select-model" aria-label="Chọn model Gemini"
           class="bg-[#0d0b11] border border-stone-700/80 rounded-xl px-2.5 py-1.5 text-xs text-amber-100 outline-none focus:border-amber-500">
-          <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-          <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+          <option value="gemini-2.5-flash">gemini-2.5-flash (Tự dự phòng)</option>
+          <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite (Nhanh, ít quá tải)</option>
           <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+          <option value="gemini-2.5-pro">gemini-2.5-pro</option>
         </select>
       </div>
 
@@ -305,6 +306,15 @@
             class="text-xs font-medium text-amber-400 hover:text-amber-300 inline-flex items-center gap-0.5">
             Chọn nhanh <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
           </button>
+        </div>
+
+        <!-- 1.0 Song Title -->
+        <div class="space-y-1.5">
+          <label for="input-song-title" class="text-xs font-medium text-stone-300">Tiêu đề bài hát (để trống = AI tự đặt)</label>
+          <input id="input-song-title" type="text"
+            placeholder="Ví dụ: Mưa Đêm Phố Nhỏ..."
+            value="Mưa Đêm Phố Nhỏ"
+            class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-xl px-3 py-2 text-xs sm:text-sm font-medium text-amber-50 placeholder-stone-500 outline-none transition" />
         </div>
 
         <!-- 1.1 Song Idea -->
@@ -1219,6 +1229,7 @@ w: Sài Gòn rực rỡ | trong từng nhịp tim | cháy hết tuổi trẻ | n
         inputApiKey: document.getElementById('input-api-key'),
         selectModel: document.getElementById('select-model'),
         keyStatusDot: document.getElementById('key-status-dot'),
+        inputSongTitle: document.getElementById('input-song-title'),
         inputIdea: document.getElementById('input-idea'),
         inputLyrics: document.getElementById('input-lyrics'),
         selectGenre: document.getElementById('select-genre'),
@@ -1863,7 +1874,14 @@ w: Sài Gòn rực rỡ | trong từng nhịp tim | cháy hết tuổi trẻ | n
       }
 
       async function callGeminiJSON(promptText, responseSchema) {
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(state.model)}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+        const fallbackOrder = [
+          state.model,
+          'gemini-2.5-flash-lite',
+          'gemini-2.0-flash',
+          'gemini-2.5-flash',
+          'gemini-2.5-pro'
+        ].filter((m, idx, arr) => m && arr.indexOf(m) === idx);
+
         const body = {
           contents: [{ role: 'user', parts: [{ text: promptText }] }],
           generationConfig: {
@@ -1873,22 +1891,61 @@ w: Sài Gòn rực rỡ | trong từng nhịp tim | cháy hết tuổi trẻ | n
           }
         };
 
-        const res = await fetch(endpoint, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(body)
-        });
+        let lastError = null;
+        for (let i = 0; i < fallbackOrder.length; i++) {
+          const modelName = fallbackOrder[i];
+          const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
 
-        if (!res.ok) {
-          const errJson = await res.json().catch(() => ({}));
-          const msg = errJson?.error?.message || `HTTP ${res.status}`;
-          throw new Error(msg);
+          // Retry once on transient 503/429 for the primary model, then immediately fail over to backup models
+          const maxAttempts = i === 0 ? 2 : 1;
+          for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+            try {
+              const res = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(body)
+              });
+
+              if (res.ok) {
+                const data = await res.json();
+                const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+                if (!rawText) throw new Error('Gemini không trả về nội dung.');
+                if (modelName !== state.model) {
+                  showToast(`Model ${state.model} đang quá tải — đã tự chuyển sang ${modelName}!`, 'info');
+                }
+                return JSON.parse(rawText);
+              }
+
+              const errJson = await res.json().catch(() => ({}));
+              const msg = errJson?.error?.message || `HTTP ${res.status}`;
+              lastError = new Error(msg);
+
+              // Invalid API key or permission error -> stop immediately, no point retrying other models
+              if (res.status === 400 || res.status === 401 || res.status === 403) {
+                if (/api key|permission|unauthenticated/i.test(msg)) {
+                  throw lastError;
+                }
+              }
+
+              // High demand / overloaded / rate-limited / model not found -> wait briefly or try next fallback model
+              const isRetryable = res.status === 429 || res.status === 503 || res.status === 500 || res.status === 404 ||
+                /high demand|overloaded|try again|unavailable|quota|not found/i.test(msg);
+              if (!isRetryable) throw lastError;
+
+              if (attempt < maxAttempts) {
+                showToast(`Model ${modelName} đang quá tải, đang thử lại...`, 'warning');
+                await new Promise(r => setTimeout(r, 1200));
+              }
+            } catch (err) {
+              lastError = err;
+              if (/api key|permission|unauthenticated/i.test(err.message || '')) {
+                throw err;
+              }
+            }
+          }
         }
 
-        const data = await res.json();
-        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-        if (!rawText) throw new Error('Gemini không trả về nội dung.');
-        return JSON.parse(rawText);
+        throw new Error(`Tất cả các model Gemini đều đang quá tải tạm thời (${lastError ? lastError.message : '503'}). Vui lòng thử lại sau 10–20 giây.`);
       }
 
       async function handleGenerateLyrics() {
@@ -1910,6 +1967,7 @@ w: Sài Gòn rực rỡ | trong từng nhịp tim | cháy hết tuổi trẻ | n
         try {
           const prompt = `Bạn là nhạc sĩ sáng tác ca khúc Việt Nam chuyên nghiệp và chuyên gia tối ưu lời hát cho Suno AI.
 Hãy viết lời bài hát hoàn chỉnh, sâu sắc, ĐẠT CHUẨN NGAY TRONG 1 LẦN TẠO theo cấu hình:
+- Tiêu đề bài hát: ${el.inputSongTitle.value.trim() || '(Chưa có, hãy tự đặt tiêu đề thật hay)'}
 - Ý tưởng trọng tâm: ${idea}
 - Thể loại: ${el.selectGenre.value}
 - Làn điệu dân ca (nếu có): ${el.selectFolk.value || 'Không'}
@@ -1930,6 +1988,7 @@ QUY TẮC CHẤT LƯỢNG NGHIÊM NGẶT (TRÁNH DƯ THỪA & RÁC):
           };
 
           const result = await callGeminiJSON(prompt, schema);
+          if (result.title && !el.inputSongTitle.value.trim()) el.inputSongTitle.value = result.title;
           el.inputLyrics.value = result.lyrics;
           showToast(`Đã sáng tác lời ca khúc "${result.title}"!`, 'success');
         } catch (err) {
@@ -1959,6 +2018,7 @@ QUY TẮC CHẤT LƯỢNG NGHIÊM NGẶT (TRÁNH DƯ THỪA & RÁC):
 
         setBusy(true, 'Đang phổ nhạc, ký âm ABC & tối ưu Suno...');
         try {
+          const songTitle = el.inputSongTitle.value.trim();
           const idea = el.inputIdea.value.trim() || 'Ca khúc trữ tình Việt Nam';
           const lyrics = el.inputLyrics.value.trim();
           const genre = el.selectGenre.value;
@@ -1980,6 +2040,7 @@ QUY TẮC CHẤT LƯỢNG NGHIÊM NGẶT (TRÁNH DƯ THỪA & RÁC):
 
           const prompt = `Bạn là chuyên gia hòa âm phối khí, nhạc lý ABC Notation và kỹ sư Prompt cho Suno AI.
 Hãy sáng tác và phổ nhạc theo cấu hình sau:
+- Tiêu đề bài hát: ${songTitle || '(Tự đặt tiêu đề thật ấn tượng, dùng đúng tiêu đề đó cho T: trong ABC)'}
 - Ý tưởng: ${idea}
 - Lời/Thơ người dùng cung cấp: ${lyrics || '(Chưa có, hãy tự sáng tác mới)'}
 - Thể loại / Điệu nhạc: ${genre}
@@ -2006,6 +2067,7 @@ YÊU CẦU CHUYÊN SÂU NGHIÊM NGẶT (CHUẨN NGAY 1 LẦN TẠO, KHÔNG RÁC)
           };
 
           const result = await callGeminiJSON(prompt, schema);
+          if (result.title) el.inputSongTitle.value = result.title;
           el.abcEditor.value = sanitizeABC(result.abc_notation);
           el.sunoStyle.value = result.suno_style;
           state.rawSunoLyrics = result.suno_lyrics;
@@ -2024,6 +2086,7 @@ YÊU CẦU CHUYÊN SÂU NGHIÊM NGẶT (CHUẨN NGAY 1 LẦN TẠO, KHÔNG RÁC)
       // =========================================================
       function loadDemoTrack(key, silent = false) {
         const track = DEMO_TRACKS[key] || DEMO_TRACKS.bolero;
+        el.inputSongTitle.value = track.title;
         el.inputIdea.value = track.idea;
         el.selectGenre.value = track.genre;
         el.selectKey.value = track.key;
@@ -2110,6 +2173,19 @@ YÊU CẦU CHUYÊN SÂU NGHIÊM NGẶT (CHUẨN NGAY 1 LẦN TẠO, KHÔNG RÁC)
 
       el.btnGenLyrics.addEventListener('click', handleGenerateLyrics);
       el.btnCompose.addEventListener('click', handleComposeSong);
+
+      // Live Sync Song Title -> ABC T: Header & Sheet Music
+      let titleDebounceTimer = null;
+      el.inputSongTitle.addEventListener('input', () => {
+        const newTitle = el.inputSongTitle.value.trim();
+        if (!newTitle) return;
+        const curAbc = el.abcEditor.value;
+        if (/^T\s*:/m.test(curAbc)) {
+          el.abcEditor.value = curAbc.replace(/^T\s*:.*$/m, 'T:' + newTitle);
+        }
+        clearTimeout(titleDebounceTimer);
+        titleDebounceTimer = setTimeout(renderSheetAndAudio, 220);
+      });
 
       // Live ABC Editor Two-Way Binding
       let abcDebounceTimer = null;
@@ -2647,7 +2723,7 @@ YÊU CẦU BẮT BUỘC:
 
       document.getElementById('btn-seo-pull-studio').addEventListener('click', () => {
         const abcMatch = el.abcEditor.value.match(/^T\s*:\s*(.+)$/m);
-        const titleFromStudio = abcMatch ? abcMatch[1].trim() : 'Mưa Đêm Phố Nhỏ';
+        const titleFromStudio = el.inputSongTitle.value.trim() || (abcMatch ? abcMatch[1].trim() : 'Mưa Đêm Phố Nhỏ');
         seoEl.genre.value = el.selectGenre.value.replace(/\s*\([^)]*\)/g, '').trim();
         if (seoState.mode === 'single') {
           seoEl.singleTitle.value = titleFromStudio;
