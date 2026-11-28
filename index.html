@@ -1,0 +1,2689 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Music Studio — Sáng tác, Ký âm ABC & Tối ưu Suno AI</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+
+  <!-- ABCJS for Sheet Music Rendering & Web Audio Playback -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/abcjs@6.4.4/abcjs-audio.css" />
+  <script src="https://cdn.jsdelivr.net/npm/abcjs@6.4.4/dist/abcjs-basic-min.js"></script>
+  <!-- jsPDF for Direct Copyright PDF Export -->
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+  <style>
+    :root {
+      --studio-bg: #0f0d13;
+      --studio-surface: #181420;
+      --studio-surface-2: #211c2c;
+      --studio-border: rgba(245, 158, 11, 0.16);
+      --studio-amber: #f59e0b;
+      --studio-coral: #fb7185;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--studio-bg);
+      background-image:
+        radial-gradient(ellipse 80% 45% at 50% -10%, rgba(245, 158, 11, 0.13), transparent 65%),
+        radial-gradient(ellipse 50% 35% at 90% 15%, rgba(251, 113, 133, 0.08), transparent 60%);
+      color: #f3ede6;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+    }
+
+    /* Warm Studio Card */
+    .studio-card {
+      background: linear-gradient(180deg, rgba(28, 23, 37, 0.92) 0%, rgba(20, 17, 27, 0.94) 100%);
+      border: 1px solid rgba(245, 158, 11, 0.15);
+      box-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 235, 200, 0.05);
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #14111b; }
+    ::-webkit-scrollbar-thumb { background: #3b324a; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #f59e0b; }
+
+    /* ABCJS Audio Controller Warm Analog Styling */
+    .abcjs-inline-audio {
+      background-color: #14111b !important;
+      border: 1px solid rgba(245, 158, 11, 0.22) !important;
+      border-radius: 0.875rem !important;
+      padding: 6px 10px !important;
+      height: auto !important;
+      min-height: 44px;
+    }
+    .abcjs-inline-audio .abcjs-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 0.5rem;
+    }
+    .abcjs-inline-audio .abcjs-btn:hover {
+      background-color: #272134 !important;
+    }
+    .abcjs-inline-audio .abcjs-midi-progress-background {
+      background-color: #272134 !important;
+      border-color: #3f3552 !important;
+      height: 8px !important;
+      border-radius: 9999px !important;
+    }
+    .abcjs-inline-audio .abcjs-midi-progress-indicator {
+      background: linear-gradient(90deg, #f59e0b, #fb7185) !important;
+      border-radius: 9999px !important;
+    }
+    .abcjs-inline-audio .abcjs-tempo-wrapper {
+      color: #e7dfd5 !important;
+      font-size: 12px !important;
+    }
+    .abcjs-inline-audio input.abcjs-midi-tempo {
+      background-color: #1f1a29 !important;
+      color: #fef3c7 !important;
+      border: 1px solid rgba(245, 158, 11, 0.3) !important;
+      border-radius: 0.375rem !important;
+      padding: 2px 4px !important;
+    }
+
+    /* Sheet Music Warm Ivory Paper */
+    #sheet-paper svg {
+      width: 100% !important;
+      height: auto !important;
+      display: block;
+    }
+
+    /* Print / PDF Export Styles */
+    @media print {
+      body {
+        background: #ffffff !important;
+        background-image: none !important;
+        color: #000000 !important;
+      }
+      header, #api-key-bar, #hero-banner, #workspace-tabs, #seo-workspace, #left-column, #suno-panel, #sheet-toolbar, #audio-wrapper, #quick-drawer, #drawer-backdrop, #toast-container {
+        display: none !important;
+      }
+      #main-grid {
+        display: block !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      #right-column, #sheet-card {
+        border: none !important;
+        box-shadow: none !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+      #sheet-paper-wrapper {
+        border: none !important;
+        background: #ffffff !important;
+        padding: 0 !important;
+        max-height: none !important;
+        overflow: visible !important;
+      }
+      #print-footer {
+        display: block !important;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-500/30 selection:text-amber-100">
+
+  <!-- Top Navigation Header (Warm Analog Studio Bar) -->
+  <header class="sticky top-0 z-30 border-b border-amber-500/15 bg-[#120f17]/90 backdrop-blur-xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-15 py-2.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 via-orange-500 to-rose-500 flex items-center justify-center text-stone-950 font-bold text-sm shadow-lg shadow-amber-500/25 shrink-0 ring-1 ring-amber-300/40">
+          <i data-lucide="disc-3" class="w-5 h-5"></i>
+        </div>
+        <div class="truncate">
+          <div class="flex items-center gap-2">
+            <span class="font-display font-bold text-amber-50 tracking-tight text-base sm:text-lg">AI Music Studio</span>
+            <span class="hidden sm:inline-block text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/25">
+              Analog Edition
+            </span>
+          </div>
+          <p class="hidden md:block text-[11px] text-stone-400 truncate">Phòng thu sáng tác, ký âm ABC &amp; tối ưu Suno AI</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-header-poem" type="button" title="Nạp bài thơ mẫu để thử phổ nhạc"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-[#1f1a29] hover:bg-[#2a2338] text-amber-100 border border-amber-500/20 transition">
+          <i data-lucide="feather" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span class="hidden sm:inline">Thơ mẫu</span>
+        </button>
+
+        <button id="btn-toggle-keybar" type="button" title="Cấu hình Gemini API Key"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-[#1f1a29] hover:bg-[#2a2338] text-amber-100 border border-amber-500/20 transition">
+          <i data-lucide="key-round" class="w-3.5 h-3.5 text-rose-400"></i>
+          <span id="key-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span class="hidden sm:inline">API Key</span>
+        </button>
+
+        <button id="btn-toggle-drawer" type="button" title="Mở thanh Chọn nhanh"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-stone-950 shadow-md shadow-amber-500/20 transition">
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Chọn nhanh</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- BYOK Gemini API Key Bar -->
+  <section id="api-key-bar" class="border-b border-amber-500/10 bg-[#16121d]/95 transition-all">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center gap-2.5">
+      <div class="flex items-center gap-2 flex-1 min-w-[220px]">
+        <div class="relative flex-1">
+          <input id="input-api-key" type="password" autocomplete="off"
+            placeholder="Dán Gemini API Key (để trống = chạy chế độ Demo bài mẫu)..."
+            class="w-full bg-[#0d0b11] border border-stone-700/80 focus:border-amber-500 focus:ring-1 focus:ring-amber-500/50 rounded-xl pl-3.5 pr-9 py-1.5 text-xs text-amber-50 placeholder-stone-500 outline-none transition" />
+          <button id="btn-toggle-key-vis" type="button" title="Hiện/ẩn key"
+            class="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-amber-300">
+            <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <select id="select-model" aria-label="Chọn model Gemini"
+          class="bg-[#0d0b11] border border-stone-700/80 rounded-xl px-2.5 py-1.5 text-xs text-amber-100 outline-none focus:border-amber-500">
+          <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+          <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+          <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+        </select>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button id="btn-save-key" type="button"
+          class="px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-stone-950 transition">
+          Lưu Key
+        </button>
+        <button id="btn-clear-key" type="button"
+          class="px-2.5 py-1.5 rounded-xl text-xs font-medium bg-[#221c2e] hover:bg-rose-600/80 text-stone-300 hover:text-white border border-stone-700/80 transition">
+          Xóa Key
+        </button>
+        <a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener noreferrer"
+          class="inline-flex items-center gap-1 text-xs text-amber-400 hover:text-amber-300 underline underline-offset-2 px-1">
+          Lấy API Key miễn phí
+          <i data-lucide="external-link" class="w-3 h-3"></i>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Studio Console Telemetry Strip (Distinct from Original Banner) -->
+  <section id="hero-banner" class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4 pb-1">
+    <div class="rounded-2xl border border-amber-500/20 bg-gradient-to-r from-[#1c1626] via-[#261a24] to-[#1a1522] px-4 py-3.5 sm:px-5 flex flex-col lg:flex-row lg:items-center justify-between gap-3 shadow-lg shadow-black/30">
+      <div class="flex items-center gap-3">
+        <div class="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#0f0d13] border border-amber-500/25 font-mono text-[11px] text-amber-400 shrink-0">
+          <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>
+          <span>STUDIO READY</span>
+        </div>
+        <div>
+          <h1 class="font-display text-base sm:text-lg font-bold text-amber-50 tracking-tight">
+            Sáng tác, Phổ thơ &amp; Hòa âm Suno AI Đa Vùng Miền
+          </h1>
+          <p class="text-xs text-stone-400">
+            29 thể loại nhạc • 17 làn điệu dân ca 3 miền • Ký âm ABC trực tiếp &amp; Xuất PDF bản quyền
+          </p>
+        </div>
+      </div>
+
+      <!-- Live Telemetry LED Readouts -->
+      <div class="flex flex-wrap items-center gap-2 shrink-0 font-mono text-[11px]">
+        <div class="px-2.5 py-1 rounded-lg bg-[#100d15] border border-stone-800 text-stone-300 flex items-center gap-1.5">
+          <span class="text-stone-500">TONE</span>
+          <span id="telemetry-key" class="text-amber-400 font-semibold">Am</span>
+        </div>
+        <div class="px-2.5 py-1 rounded-lg bg-[#100d15] border border-stone-800 text-stone-300 flex items-center gap-1.5">
+          <span class="text-stone-500">VÙNG</span>
+          <span id="telemetry-region" class="text-rose-300 font-semibold">Miền Tây</span>
+        </div>
+        <div class="px-2.5 py-1 rounded-lg bg-[#100d15] border border-stone-800 text-stone-300 flex items-center gap-1.5">
+          <span class="text-stone-500">ENGINE</span>
+          <span class="text-emerald-400 font-semibold">ABC + Suno</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Workspace Mode Tabs -->
+  <nav id="workspace-tabs" class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-3 pb-1">
+    <div class="inline-flex flex-wrap items-center gap-1.5 p-1 rounded-2xl bg-[#16121e] border border-amber-500/20">
+      <button id="tab-btn-studio" type="button"
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-amber-400 to-orange-500 text-stone-950 shadow-sm transition">
+        <i data-lucide="music" class="w-4 h-4"></i>
+        <span>Sáng Tác &amp; Ký Âm Suno</span>
+      </button>
+      <button id="tab-btn-seo" type="button"
+        class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-stone-300 hover:text-amber-200 hover:bg-[#221c2e] transition">
+        <i data-lucide="flame" class="w-4 h-4 text-rose-400"></i>
+        <span>YouTube Music SEO Hot</span>
+        <span class="text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/30">HOT</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main 2-Column Workspace -->
+  <main id="main-grid" class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1">
+
+    <!-- LEFT COLUMN: Steps 1 & 2 -->
+    <div id="left-column" class="lg:col-span-5 flex flex-col gap-5">
+
+      <!-- STEP 1: Input & Musical Configuration -->
+      <section class="studio-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 text-stone-950 font-display font-bold text-xs flex items-center justify-center shrink-0 shadow-sm shadow-amber-500/30">1</span>
+            <h2 class="font-semibold text-sm sm:text-base text-amber-50">Ý tưởng, Lời / Thơ &amp; Phối khí</h2>
+          </div>
+          <button id="btn-open-drawer-inline" type="button"
+            class="text-xs font-medium text-amber-400 hover:text-amber-300 inline-flex items-center gap-0.5">
+            Chọn nhanh <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <!-- 1.1 Song Idea -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="input-idea" class="text-xs font-medium text-stone-300">1.1 Ý tưởng / Câu chuyện bài hát</label>
+            <button id="btn-gen-lyrics" type="button"
+              class="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-medium bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 transition">
+              <i data-lucide="pen-tool" class="w-3 h-3"></i>
+              <span>Tạo lời bằng AI</span>
+            </button>
+          </div>
+          <textarea id="input-idea" rows="2"
+            placeholder="Ví dụ: Đêm mưa nhớ người yêu cũ ở phố nhỏ, tiếng đàn guitar buồn da diết..."
+            class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-xl px-3 py-2 text-xs sm:text-sm text-amber-50 placeholder-stone-500 outline-none resize-y">Đêm mưa nhớ người yêu cũ ở phố nhỏ, tiếng đàn guitar buồn da diết</textarea>
+        </div>
+
+        <!-- 1.2 Lyrics / Raw Poem -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="input-lyrics" class="text-xs font-medium text-stone-300">1.2 Lời bài hát hoặc Bài thơ có sẵn</label>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-paste-poem" type="button"
+                class="px-2 py-0.5 rounded text-[11px] font-medium bg-[#231d2f] hover:bg-[#302840] text-amber-300 border border-stone-700/80 transition">
+                Dán thơ mẫu
+              </button>
+              <button id="btn-clear-lyrics" type="button"
+                class="px-2 py-0.5 rounded text-[11px] font-medium bg-[#231d2f] hover:bg-[#302840] text-stone-400 hover:text-stone-200 border border-stone-700/80 transition">
+                Xóa
+              </button>
+            </div>
+          </div>
+          <textarea id="input-lyrics" rows="5"
+            placeholder="Dán bài thơ thô hoặc lời nháp vào đây. AI sẽ tự phân đoạn [Verse], [Chorus] và đặt hợp âm theo đúng điệu nhạc..."
+            class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-xl px-3 py-2 text-xs sm:text-sm text-amber-50 placeholder-stone-500 outline-none resize-y leading-relaxed"></textarea>
+        </div>
+
+        <!-- Musical Parameters Grid -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <!-- Genre -->
+          <div class="space-y-1">
+            <label for="select-genre" class="text-xs font-medium text-stone-300">Thể loại / Điệu nhạc</label>
+            <select id="select-genre"
+              class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-lg px-2.5 py-2 text-xs text-amber-50 outline-none">
+              <optgroup label="Nhạc Vàng, Bolero & Cổ Nhạc">
+                <option value="Bolero 4/4 chậm rãi (72 BPM)">Bolero 4/4 chậm rãi (72 BPM)</option>
+                <option value="Bolero Dân ca Nam Bộ Ngũ cung">Bolero Dân ca Nam Bộ Ngũ cung</option>
+                <option value="Nhạc Dân Ca & Ngũ Cung 3 Miền">Nhạc Dân Ca &amp; Ngũ Cung 3 Miền</option>
+                <option value="Nhạc Vàng pha Cổ nhạc / Vọng cổ">Nhạc Vàng pha Cổ nhạc / Vọng cổ</option>
+                <option value="Rumba trữ tình (96 BPM)">Rumba trữ tình (96 BPM)</option>
+                <option value="Slow Rock 6/8 sâu lắng">Slow Rock 6/8 sâu lắng</option>
+                <option value="Boston / Valse 3/4 lãng mạn">Boston / Valse 3/4 lãng mạn</option>
+                <option value="Tango Habanera hoài cổ">Tango Habanera hoài cổ</option>
+                <option value="Cha Cha Cha sôi động">Cha Cha Cha sôi động</option>
+              </optgroup>
+              <optgroup label="Nhạc Trẻ, Ballad & Hiện Đại">
+                <option value="Nhạc Trữ Tình / Ballad sâu lắng">Nhạc Trữ Tình / Ballad sâu lắng</option>
+                <option value="Pop Ballad Việt sâu lắng">Pop Ballad Việt sâu lắng</option>
+                <option value="V-Pop Hiện Đại (105 BPM)">V-Pop Hiện Đại (105 BPM)</option>
+                <option value="Indie & Acoustic mộc mạc">Indie &amp; Acoustic mộc mạc</option>
+                <option value="R&B / Soul đương đại">R&amp;B / Soul đương đại</option>
+                <option value="Retro Soul / City Pop">Retro Soul / City Pop</option>
+                <option value="Lofi Chill học bài / thư giãn">Lofi Chill thư giãn</option>
+                <option value="Nhạc Rock Mạnh Mẽ (Power Rock)">Nhạc Rock Mạnh Mẽ</option>
+              </optgroup>
+              <optgroup label="EDM, Dance & Quốc Tế">
+                <option value="EDM / Vinahouse Remix (138 BPM)">EDM / Vinahouse Remix (138 BPM)</option>
+                <option value="Future Bass / Melodic EDM">Future Bass / Melodic EDM</option>
+                <option value="Deep House / Tropical House">Deep House / Tropical House</option>
+                <option value="Hyperpop điện tử">Hyperpop điện tử</option>
+                <option value="Afrobeats sôi động">Afrobeats sôi động</option>
+                <option value="Latin / Reggaeton cuồng nhiệt">Latin / Reggaeton cuồng nhiệt</option>
+              </optgroup>
+              <optgroup label="Châu Á, Rap & Điện Ảnh">
+                <option value="Cổ Phong / Hoa lời Việt (GuFeng)">Cổ Phong / Hoa lời Việt (GuFeng)</option>
+                <option value="K-Pop lời Việt">K-Pop lời Việt</option>
+                <option value="J-Pop / Anime lời Việt">J-Pop / Anime lời Việt</option>
+                <option value="Rap / Hip-Hop Melodic">Rap / Hip-Hop Melodic</option>
+                <option value="Tân cổ điển (Neoclassical)">Tân cổ điển (Neoclassical)</option>
+                <option value="Concept / Cinematic Epic">Concept / Cinematic Epic</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <!-- Tone / Key -->
+          <div class="space-y-1">
+            <label for="select-key" class="text-xs font-medium text-stone-300">Giọng / Tone chủ đạo</label>
+            <select id="select-key"
+              class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-lg px-2.5 py-2 text-xs text-amber-50 outline-none">
+              <option value="auto">✨ Để AI tự chọn Tone hợp lý</option>
+              <option value="Am">La thứ (Am) — Trữ tình, buồn</option>
+              <option value="Dm">Rê thứ (Dm) — Da diết, Bolero</option>
+              <option value="Em">Mi thứ (Em) — Sâu lắng, Guitar</option>
+              <option value="Cm">Đô thứ (Cm) — Kịch tính</option>
+              <option value="Bm">Si thứ (Bm) — Nội lực</option>
+              <option value="C">Đô trưởng (C) — Trong sáng</option>
+              <option value="G">Sol trưởng (G) — Ấm áp, dân ca</option>
+              <option value="F">Fa trưởng (F) — Nhẹ nhàng</option>
+              <option value="D">Rê trưởng (D) — Tươi vui</option>
+            </select>
+          </div>
+
+          <!-- 17 Folk Melodies -->
+          <div class="sm:col-span-2 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <label for="select-folk" class="text-xs font-medium text-stone-300">Kho 17 Làn điệu Dân ca &amp; Cổ nhạc</label>
+              <button id="btn-folk-to-idea" type="button"
+                class="text-[11px] text-rose-400 hover:text-rose-300 font-medium">
+                [Lấy làm ý tưởng]
+              </button>
+            </div>
+            <select id="select-folk"
+              class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-lg px-2.5 py-2 text-xs text-amber-50 outline-none">
+              <option value="">— Không dùng làn điệu dân ca cụ thể —</option>
+              <optgroup label="Nam Bộ (Đờn ca tài tử / Cải lương)">
+                <option value="Vọng Kim Lang">Vọng Kim Lang</option>
+                <option value="Phi Vân Điệp Khúc">Phi Vân Điệp Khúc</option>
+                <option value="Dạ Cổ Hoài Lang">Dạ Cổ Hoài Lang</option>
+                <option value="Lý Chiều Chiều">Lý Chiều Chiều</option>
+                <option value="Lý Con Sáo Gò Công">Lý Con Sáo Gò Công</option>
+                <option value="Lý Cây Bông">Lý Cây Bông</option>
+                <option value="Lý Đất Giồng">Lý Đất Giồng</option>
+                <option value="Nam Ai / Nam Xuân">Nam Ai / Nam Xuân</option>
+              </optgroup>
+              <optgroup label="Trung Bộ & Huế (Ca Huế / Bài Chòi)">
+                <option value="Lý Ngựa Ô Huế">Lý Ngựa Ô Huế</option>
+                <option value="Hò Mái Nhì">Hò Mái Nhì</option>
+                <option value="Lý Hoài Xuân">Lý Hoài Xuân</option>
+                <option value="Lý Thương Nhau">Lý Thương Nhau</option>
+              </optgroup>
+              <optgroup label="Bắc Bộ (Quan Họ / Chèo / Ví Giặm)">
+                <option value="Bèo Dạt Mây Trôi">Bèo Dạt Mây Trôi</option>
+                <option value="Trống Cơm">Trống Cơm</option>
+                <option value="Đào Liễu">Đào Liễu</option>
+                <option value="Xe Chỉ Luồn Kim">Xe Chỉ Luồn Kim</option>
+                <option value="Giận Mà Thương (Ví Giặm Nghệ Tĩnh)">Giận Mà Thương (Ví Giặm Nghệ Tĩnh)</option>
+              </optgroup>
+            </select>
+          </div>
+
+          <!-- Singer Voice -->
+          <div class="space-y-1">
+            <label for="select-vocal" class="text-xs font-medium text-stone-300">Chất giọng ca sĩ (Suno)</label>
+            <select id="select-vocal"
+              class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-lg px-2.5 py-2 text-xs text-amber-50 outline-none">
+              <option value="auto">✨ AI tự chọn giọng phù hợp</option>
+              <option value="Warm alto female vocal, emotional">Nữ trầm truyền cảm</option>
+              <option value="Clear bright soprano female vocal">Nữ cao trong trẻo (Pop/Ballad)</option>
+              <option value="Warm baritone male vocal, soulful">Nam trầm ấm áp</option>
+              <option value="Powerful tenor male vocal">Nam cao nội lực (Rock/Ballad)</option>
+              <option value="Male and female duet vocal, harmonies">Song ca Nam - Nữ</option>
+              <option value="Instrumental only, no vocals">Không lời (Hòa tấu nhạc cụ)</option>
+            </select>
+          </div>
+
+          <!-- Regional Accent -->
+          <div class="space-y-1">
+            <label for="select-region" class="text-xs font-medium text-stone-300">Giọng Vùng miền (Phiên âm)</label>
+            <select id="select-region"
+              class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-lg px-2.5 py-2 text-xs text-amber-50 outline-none">
+              <option value="standard">Phổ thông (Chuẩn Việt)</option>
+              <option value="mientay">Miền Tây Nam Bộ (về → zìa, ngã → ngà)</option>
+              <option value="miennam">Miền Nam Sài Gòn (ngọt ngào, nhẹ)</option>
+              <option value="mienbac">Miền Bắc (chuẩn âm, nảy hạt)</option>
+              <option value="mientrung">Miền Trung &amp; Huế (sâu lắng, đặc trưng)</option>
+            </select>
+          </div>
+
+          <!-- Instruments -->
+          <div class="sm:col-span-2 space-y-1.5">
+            <label for="select-instruments" class="text-xs font-medium text-stone-300">Nhạc cụ phối khí</label>
+            <select id="select-instruments"
+              class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-lg px-2.5 py-2 text-xs text-amber-50 outline-none">
+              <option value="auto">✨ Để AI tự phối nhạc cụ chuẩn thể loại</option>
+              <option value="Nylon Acoustic Guitar, Soft Accordion, Warm Bass, Bolero Percussion">Bolero Cổ điển (Guitar Nylon, Accordion, Bass)</option>
+              <option value="Dan Tranh zither, Dan Bau monochord, Bamboo Flute, Dan Kim">Dân ca &amp; Cổ nhạc (Đàn Tranh, Đàn Bầu, Sáo Trúc, Đàn Kìm)</option>
+              <option value="Grand Piano, Lush Orchestral Strings, Acoustic Guitar, Soft Drums">Pop Ballad (Piano, Dàn dây Strings, Guitar)</option>
+              <option value="Punchy Club Kick, Bouncy Vinahouse Bass, Supersaw Lead Synth, Risers">EDM / Vinahouse (Kick, Bass nảy, Supersaw Synth)</option>
+              <option value="Guzheng, Xiao Bamboo Flute, Erhu, Cinematic Taiko Drums">Cổ Phong / GuFeng (Cổ Tranh, Tiêu, Nhị Hồ, Trống)</option>
+              <option value="808 Sub Bass, Trap Hi-Hats, Electric Rhodes Piano, Atmospheric Pad">Rap / R&amp;B (808 Bass, Rhodes Piano, Synth Pad)</option>
+              <option value="Distorted Electric Guitar, Live Rock Drums, Overdriven Bass">Rock Mạnh Mẽ (Guitar điện, Trống Live, Bass)</option>
+              <option value="custom">✏️ Tự nhập danh sách nhạc cụ tùy chỉnh...</option>
+            </select>
+            <input id="input-instruments" type="text"
+              placeholder="Nhập nhạc cụ mong muốn (VD: Guitar thùng, Violin, Sáo mèo, Đàn nguyệt...)"
+              class="hidden w-full bg-slate-950 border border-amber-500/60 focus:border-amber-400 rounded-lg px-3 py-2 text-xs text-amber-50 placeholder-stone-500 outline-none" />
+          </div>
+        </div>
+
+        <!-- Main Generate CTA -->
+        <button id="btn-compose" type="button"
+          class="w-full py-2.5 px-4 rounded-xl font-semibold text-sm bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 hover:from-amber-300 hover:via-orange-400 hover:to-rose-400 text-stone-950 shadow-lg shadow-orange-500/25 flex items-center justify-center gap-2 transition active:scale-[0.99]">
+          <i data-lucide="music" class="w-4 h-4"></i>
+          <span id="btn-compose-text">Phổ nhạc, Hòa âm &amp; Xuất Suno</span>
+        </button>
+      </section>
+
+      <!-- STEP 2: Live ABC Notation Editor -->
+      <section class="studio-card rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 text-stone-950 font-display font-bold text-xs flex items-center justify-center shrink-0 shadow-sm shadow-amber-500/30">2</span>
+            <h2 class="font-semibold text-sm sm:text-base text-amber-50">Mã Ký Âm ABC (Sửa trực tiếp)</h2>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span id="abc-lint-badge" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              Hợp lệ
+            </span>
+            <button id="btn-fix-abc" type="button" title="Chuẩn hóa header và định dạng mã ABC"
+              class="px-2 py-0.5 rounded text-[11px] font-medium bg-[#231d2f] hover:bg-[#302840] text-stone-300 border border-stone-700/80 transition">
+              Chuẩn hóa
+            </button>
+            <button id="btn-copy-abc" type="button"
+              class="px-2 py-0.5 rounded text-[11px] font-medium bg-[#231d2f] hover:bg-[#302840] text-amber-300 border border-stone-700/80 transition">
+              Copy ABC
+            </button>
+          </div>
+        </div>
+
+        <textarea id="abc-editor" rows="12" spellcheck="false"
+          class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-xl p-3 font-mono text-xs text-amber-200 leading-relaxed outline-none resize-y"></textarea>
+        <p class="text-[11px] text-stone-400">
+          Chỉnh sửa trực tiếp hợp âm (trong ngoặc kép <code class="text-amber-300">"Am"</code>), nốt nhạc hoặc lời <code class="text-amber-300">w:</code> — bản ký âm và trình phát bên phải sẽ tự động cập nhật.
+        </p>
+      </section>
+    </div>
+
+    <!-- RIGHT COLUMN: Steps 3 & 4 -->
+    <div id="right-column" class="lg:col-span-7 flex flex-col gap-5">
+
+      <!-- STEP 3: Sheet Music & Audio Player -->
+      <section id="sheet-card" class="studio-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div id="sheet-toolbar" class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 text-stone-950 font-display font-bold text-xs flex items-center justify-center shrink-0 shadow-sm shadow-amber-500/30">3</span>
+            <h2 class="font-semibold text-sm sm:text-base text-amber-50">Bản Ký Âm &amp; Nghe Thử Giai Điệu</h2>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="btn-export-png" type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-[#231d2f] hover:bg-[#302840] text-amber-50 border border-stone-700/80 transition">
+              <i data-lucide="image" class="w-3.5 h-3.5 text-amber-400"></i>
+              <span>Tải Ảnh (PNG)</span>
+            </button>
+            <button id="btn-export-pdf" type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-stone-950 font-semibold transition">
+              <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+              <span>Xuất PDF Bản Quyền</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- White Paper Sheet Container -->
+        <div id="sheet-paper-wrapper" class="rounded-2xl bg-[#fdfaf3] text-stone-900 p-4 sm:p-6 shadow-inner border-2 border-amber-900/20 overflow-x-auto max-h-[540px] overflow-y-auto">
+          <div id="sheet-paper"></div>
+          <div id="print-footer" class="hidden mt-6 pt-3 border-t border-slate-300 text-center text-xs text-slate-500">
+            Xuất bản từ AI Music Studio (ABC Notation Engine)
+          </div>
+        </div>
+
+        <!-- Audio Player Controls -->
+        <div id="audio-wrapper" class="space-y-2.5">
+          <div id="abc-audio-controls"></div>
+
+          <!-- Built-in Web Audio Synth Player Bar (Always Available Offline & Online) -->
+          <div id="fallback-player-bar" class="rounded-xl bg-[#120f18] border border-amber-500/20 px-3 py-2 flex flex-wrap items-center gap-2.5">
+            <div class="flex items-center gap-1.5">
+              <button id="btn-synth-loop" type="button" title="Lặp lại (Loop)"
+                class="p-1.5 rounded-lg text-stone-400 hover:text-white hover:bg-slate-800 border border-transparent transition">
+                <i data-lucide="repeat" class="w-3.5 h-3.5"></i>
+              </button>
+              <button id="btn-synth-restart" type="button" title="Quay lại đầu"
+                class="p-1.5 rounded-lg text-stone-400 hover:text-white hover:bg-slate-800 transition">
+                <i data-lucide="skip-back" class="w-3.5 h-3.5"></i>
+              </button>
+              <button id="btn-fallback-synth" type="button" title="Phát / Dừng giai điệu"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-amber-500 hover:bg-amber-400 text-stone-950 transition">
+                <i data-lucide="play" class="w-3.5 h-3.5"></i>
+                <span id="fallback-synth-label">Nghe thử</span>
+              </button>
+            </div>
+
+            <div class="flex-1 min-w-[120px] flex items-center gap-2">
+              <div class="flex-1 h-2 bg-[#262033] rounded-full overflow-hidden">
+                <div id="synth-progress-fill" class="h-full bg-gradient-to-r from-amber-400 to-rose-400 rounded-full transition-all duration-100" style="width: 0%"></div>
+              </div>
+              <span id="synth-clock" class="font-mono text-[11px] text-stone-300 tabular-nums shrink-0">0:00</span>
+            </div>
+
+            <div class="flex items-center gap-1.5 text-[11px] text-stone-300 shrink-0">
+              <label for="input-synth-tempo" class="text-stone-400">Tốc độ</label>
+              <input id="input-synth-tempo" type="number" min="50" max="200" step="5" value="100"
+                class="w-14 bg-slate-900 border border-stone-700/80 rounded-md px-1.5 py-0.5 text-center font-mono text-xs text-amber-50 outline-none focus:border-teal-500" />
+              <span class="text-stone-400">%</span>
+            </div>
+          </div>
+
+          <p id="audio-status-text" class="text-[11px] text-stone-400 px-1">
+            Sẵn sàng phát giai điệu bằng Web Audio Synth tích hợp.
+          </p>
+        </div>
+      </section>
+
+      <!-- STEP 4: Suno AI Export Panel -->
+      <section id="suno-panel" class="studio-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-amber-400 to-orange-500 text-stone-950 font-display font-bold text-xs flex items-center justify-center shrink-0 shadow-sm shadow-amber-500/30">4</span>
+            <h2 class="font-semibold text-sm sm:text-base text-amber-50">Dữ Liệu Xuất Sang Suno AI</h2>
+          </div>
+
+          <button id="btn-copy-all-suno" type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition">
+            <i data-lucide="clipboard-copy" class="w-3.5 h-3.5"></i>
+            <span>Copy Tất Cả</span>
+          </button>
+        </div>
+
+        <!-- Style of Music -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="suno-style" class="text-xs font-semibold text-amber-300 uppercase tracking-wider">Style of Music (Tiếng Anh tối ưu cho Suno)</label>
+            <button id="btn-copy-style" type="button"
+              class="px-2 py-0.5 rounded text-[11px] font-medium bg-[#231d2f] hover:bg-[#302840] text-stone-200 border border-stone-700/80 transition">
+              Copy Style
+            </button>
+          </div>
+          <textarea id="suno-style" rows="3"
+            class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-xl p-3 text-xs sm:text-sm text-orange-200 leading-relaxed outline-none resize-y"></textarea>
+        </div>
+
+        <!-- Filter Checkboxes -->
+        <div class="flex flex-wrap items-center gap-4 py-1 px-1">
+          <label class="inline-flex items-center gap-2 text-xs text-stone-200 cursor-pointer select-none">
+            <input id="chk-hide-chords" type="checkbox" checked
+              class="w-4 h-4 rounded border-slate-600 bg-slate-900 text-amber-500 focus:ring-amber-500" />
+            <span>Ẩn hợp âm <code class="text-stone-400">(Am, Dm)</code> để Suno hát mượt</span>
+          </label>
+
+          <label class="inline-flex items-center gap-2 text-xs text-stone-200 cursor-pointer select-none">
+            <input id="chk-use-dialect" type="checkbox" checked
+              class="w-4 h-4 rounded border-slate-600 bg-slate-900 text-amber-500 focus:ring-amber-500" />
+            <span>Bật phiên âm giọng vùng miền</span>
+          </label>
+        </div>
+
+        <!-- Lyrics & Metatags -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="suno-lyrics" class="text-xs font-semibold text-amber-300 uppercase tracking-wider">Lyrics &amp; Metatags</label>
+            <button id="btn-copy-lyrics" type="button"
+              class="px-2 py-0.5 rounded text-[11px] font-medium bg-[#231d2f] hover:bg-[#302840] text-stone-200 border border-stone-700/80 transition">
+              Copy Lyrics
+            </button>
+          </div>
+          <textarea id="suno-lyrics" rows="11"
+            class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-xl p-3 font-mono text-xs text-stone-200 leading-relaxed outline-none resize-y"></textarea>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- TAB 2: YOUTUBE MUSIC SEO HOT WORKSPACE -->
+  <section id="seo-workspace" class="hidden max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-5 flex-1">
+
+    <!-- SEO LEFT COLUMN: Inputs & Options -->
+    <div class="lg:col-span-5 flex flex-col gap-5">
+      <div class="studio-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-rose-500 to-amber-500 text-stone-950 font-display font-bold text-xs flex items-center justify-center shrink-0">
+              YT
+            </span>
+            <h2 class="font-semibold text-sm sm:text-base text-amber-50">Cấu Hình Tiêu Đề &amp; SEO YouTube</h2>
+          </div>
+          <button id="btn-seo-pull-studio" type="button" title="Lấy tên bài và thể loại đang soạn ở tab Sáng Tác"
+            class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition">
+            Lấy từ tab Sáng tác
+          </button>
+        </div>
+
+        <!-- Mode Toggle: Playlist vs Single -->
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-[#110e17] border border-stone-800">
+          <button id="btn-seo-mode-playlist" type="button"
+            class="py-1.5 px-3 rounded-lg text-xs font-semibold bg-amber-500 text-stone-950 transition">
+            Playlist / Liên Khúc
+          </button>
+          <button id="btn-seo-mode-single" type="button"
+            class="py-1.5 px-3 rounded-lg text-xs font-semibold text-stone-400 hover:text-amber-200 transition">
+            Bài Lẻ (Single Track)
+          </button>
+        </div>
+
+        <!-- Prefix Selector: LK, BXH, TOP, LIÊN KHÚC (ALL CAPS) -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-medium text-stone-300">Tiền tố bắt đầu tiêu đề (CHỮ HOA)</label>
+            <span class="text-[10px] font-mono text-amber-400">AUTO UPPERCASE</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="seo-prefix-group">
+            <button type="button" data-prefix="ALL" class="seo-prefix-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-stone-950 transition">TẤT CẢ</button>
+            <button type="button" data-prefix="LK" class="seo-prefix-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#211b2c] text-stone-200 hover:bg-amber-500/20 border border-stone-700/80 transition">LK</button>
+            <button type="button" data-prefix="BXH" class="seo-prefix-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#211b2c] text-stone-200 hover:bg-amber-500/20 border border-stone-700/80 transition">BXH</button>
+            <button type="button" data-prefix="TOP" class="seo-prefix-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#211b2c] text-stone-200 hover:bg-amber-500/20 border border-stone-700/80 transition">TOP</button>
+            <button type="button" data-prefix="LIÊN KHÚC" class="seo-prefix-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#211b2c] text-stone-200 hover:bg-amber-500/20 border border-stone-700/80 transition">LIÊN KHÚC</button>
+          </div>
+        </div>
+
+        <!-- Playlist Input Block -->
+        <div id="seo-playlist-box" class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="seo-tracklist" class="text-xs font-medium text-stone-300">
+              Danh sách bài hát (<span id="seo-track-count" class="text-amber-400 font-semibold">0 bài</span>)
+            </label>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-seo-sample-list" type="button"
+                class="px-2 py-0.5 rounded text-[11px] font-medium bg-[#231d2f] hover:bg-[#302840] text-amber-300 border border-stone-700/80 transition">
+                Nạp DS mẫu
+              </button>
+              <button id="btn-seo-clear-list" type="button"
+                class="px-2 py-0.5 rounded text-[11px] font-medium bg-[#231d2f] hover:bg-[#302840] text-stone-400 hover:text-stone-200 border border-stone-700/80 transition">
+                Xóa
+              </button>
+            </div>
+          </div>
+          <textarea id="seo-tracklist" rows="6"
+            placeholder="Nhập mỗi dòng 1 bài (có thể kèm thời lượng để tự tính Timestamp):&#10;Mưa Đêm Phố Nhỏ - 04:15&#10;Chiều Bến Sông Quê - 04:30&#10;Đêm Sài Gòn Rực Rỡ - 03:50"
+            class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-xl px-3 py-2 text-xs text-amber-50 placeholder-stone-500 outline-none resize-y leading-relaxed"></textarea>
+          <p class="text-[11px] text-stone-400">Hệ thống tự lấy 2–3 tên bài nổi bật nhất trong danh sách làm tham chiếu tạo tiêu đề chính Hot SEO.</p>
+        </div>
+
+        <!-- Single Track Input Block -->
+        <div id="seo-single-box" class="hidden space-y-1.5">
+          <label for="seo-single-title" class="text-xs font-medium text-stone-300">Tên bài lẻ (làm tham chiếu tiêu đề chính)</label>
+          <input id="seo-single-title" type="text"
+            placeholder="VD: Mưa Đêm Phố Nhỏ (Bolero Remix)"
+            class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-xl px-3 py-2 text-xs sm:text-sm text-amber-50 placeholder-stone-500 outline-none" />
+        </div>
+
+        <!-- Channel, Link, Genre -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="space-y-1">
+            <label for="seo-channel-name" class="text-xs font-medium text-stone-300">Tên Kênh / Producer / DJ</label>
+            <input id="seo-channel-name" type="text" placeholder="VD: Music Studio Official"
+              class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-lg px-2.5 py-2 text-xs text-amber-50 placeholder-stone-500 outline-none" />
+          </div>
+          <div class="space-y-1">
+            <label for="seo-genre" class="text-xs font-medium text-stone-300">Thể loại nhạc</label>
+            <input id="seo-genre" type="text" value="Bolero Trữ Tình Remix"
+              placeholder="VD: Vinahouse Remix, Bolero, Pop Ballad..."
+              class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-lg px-2.5 py-2 text-xs text-amber-50 placeholder-stone-500 outline-none" />
+          </div>
+          <div class="sm:col-span-2 space-y-1">
+            <div class="flex items-center justify-between">
+              <label for="seo-channel-url" class="text-xs font-medium text-stone-300">Link Kênh YouTube (tự gắn vào Mô tả)</label>
+              <button id="btn-seo-copy-url" type="button" class="text-[11px] text-amber-400 hover:text-amber-300">Copy link</button>
+            </div>
+            <input id="seo-channel-url" type="url" placeholder="https://www.youtube.com/@TenKenhCuaBan"
+              class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-lg px-3 py-2 text-xs text-amber-50 placeholder-stone-500 outline-none" />
+          </div>
+        </div>
+
+        <!-- Click-worthy Trend Suffix Chips -->
+        <div class="space-y-1.5">
+          <label class="text-xs font-medium text-stone-300">Hậu tố hút click &amp; Từ khóa Trend (Bấm để chọn/bỏ)</label>
+          <div class="flex flex-wrap gap-1.5" id="seo-trend-chips">
+            <button type="button" data-trend="TIKTOK HOT TREND 2026" class="seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-amber-500/20 text-amber-200 border border-amber-500/40 transition">🔥 TikTok Hot Trend 2026</button>
+            <button type="button" data-trend="NHẠC TRẺ REMIX QUẨY CỰC SUNG" class="seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-amber-500/40 transition">⚡ Nhạc Trẻ Remix Quẩy Cực Sung</button>
+            <button type="button" data-trend="BASS CỰC CĂNG" class="seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-amber-500/40 transition">🔊 Bass Cực Căng</button>
+            <button type="button" data-trend="TUYỂN TẬP HAY NHẤT" class="seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-amber-500/40 transition">💃 Tuyển Tập Hay Nhất</button>
+            <button type="button" data-trend="BASS BOOSTED" class="seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-amber-500/40 transition">🎧 Bass Boosted</button>
+            <button type="button" data-trend="NHẠC GÂY NGHIỆN" class="seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-amber-500/40 transition">🌟 Nhạc Gây Nghiện</button>
+            <button type="button" data-trend="OFFICIAL AUDIO" class="seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-amber-500/40 transition">💎 Official Audio</button>
+            <button type="button" data-trend="LYRIC VIDEO" class="seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-amber-500/40 transition">📝 Lyric Video</button>
+          </div>
+        </div>
+
+        <!-- Generate Action Buttons -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+          <button id="btn-seo-gen-ai" type="button"
+            class="py-2.5 px-3 rounded-xl font-semibold text-xs sm:text-sm bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 hover:from-amber-300 hover:via-orange-400 hover:to-rose-400 text-stone-950 shadow-lg shadow-orange-500/20 flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span id="btn-seo-ai-text">Tạo SEO Hot (Gemini AI)</span>
+          </button>
+          <button id="btn-seo-gen-offline" type="button"
+            class="py-2.5 px-3 rounded-xl font-semibold text-xs sm:text-sm bg-[#231d2f] hover:bg-[#302840] text-amber-200 border border-amber-500/30 flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="zap" class="w-4 h-4 text-amber-400"></i>
+            <span>Tạo Chuẩn SEO (Offline)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEO RIGHT COLUMN: Generated Titles, Description, Timestamps, Hashtags & Tags -->
+    <div class="lg:col-span-7 flex flex-col gap-5">
+
+      <!-- Hot SEO Titles Card -->
+      <div class="studio-card rounded-2xl p-4 sm:p-5 space-y-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="font-semibold text-sm sm:text-base text-amber-50 flex items-center gap-2">
+              <i data-lucide="flame" class="w-4 h-4 text-rose-400"></i>
+              Tiêu Đề Hot SEO YouTube (100% CHỮ HOA)
+            </h2>
+            <p class="text-[11px] text-stone-400">Bắt đầu bằng LK, BXH, TOP, LIÊN KHÚC • Tự tham chiếu bài hát • Khuyến nghị độ dài vàng 60–75 ký tự</p>
+          </div>
+          <button id="btn-seo-copy-all" type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition">
+            <i data-lucide="clipboard-copy" class="w-3.5 h-3.5"></i>
+            <span>Copy Trọn Bộ SEO</span>
+          </button>
+        </div>
+
+        <div id="seo-titles-list" class="space-y-2.5"></div>
+      </div>
+
+      <!-- Description + Timestamps + Hashtags + Tags -->
+      <div class="studio-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <!-- Description -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="seo-out-desc" class="text-xs font-semibold text-amber-300 uppercase tracking-wider">Mô tả Video (Description chuẩn SEO)</label>
+            <button id="btn-seo-copy-desc" type="button"
+              class="px-2.5 py-0.5 rounded text-[11px] font-medium bg-[#231d2f] hover:bg-[#302840] text-stone-200 border border-stone-700/80 transition">
+              Copy Mô tả
+            </button>
+          </div>
+          <textarea id="seo-out-desc" rows="6"
+            class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-xl p-3 text-xs text-stone-200 leading-relaxed outline-none resize-y"></textarea>
+        </div>
+
+        <!-- Timestamps -->
+        <div id="seo-timestamps-wrap" class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="seo-out-timestamps" class="text-xs font-semibold text-amber-300 uppercase tracking-wider">
+              Timestamps (<span id="seo-total-duration" class="text-rose-300">00:00</span>)
+            </label>
+            <button id="btn-seo-copy-timestamps" type="button"
+              class="px-2.5 py-0.5 rounded text-[11px] font-medium bg-[#231d2f] hover:bg-[#302840] text-stone-200 border border-stone-700/80 transition">
+              Copy Timestamps
+            </button>
+          </div>
+          <textarea id="seo-out-timestamps" rows="4"
+            class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-xl p-3 font-mono text-xs text-amber-200 leading-relaxed outline-none resize-y"></textarea>
+        </div>
+
+        <!-- Hashtags -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="seo-out-hashtags" class="text-xs font-semibold text-amber-300 uppercase tracking-wider">
+              Hashtag (<span id="seo-hashtag-count" class="text-stone-400">0 thẻ</span>)
+            </label>
+            <button id="btn-seo-copy-hashtags" type="button"
+              class="px-2.5 py-0.5 rounded text-[11px] font-medium bg-[#231d2f] hover:bg-[#302840] text-stone-200 border border-stone-700/80 transition">
+              Copy Hashtag
+            </button>
+          </div>
+          <textarea id="seo-out-hashtags" rows="3"
+            class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-xl p-3 text-xs text-orange-200 leading-relaxed outline-none resize-y"></textarea>
+        </div>
+
+        <!-- YouTube Tags -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="seo-out-tags" class="text-xs font-semibold text-amber-300 uppercase tracking-wider">
+              Thẻ Từ Khóa YouTube (Tags — <span id="seo-tag-chars" class="text-emerald-400 font-mono">0 / 500</span> ký tự)
+            </label>
+            <button id="btn-seo-copy-tags" type="button"
+              class="px-2.5 py-0.5 rounded text-[11px] font-medium bg-[#231d2f] hover:bg-[#302840] text-stone-200 border border-stone-700/80 transition">
+              Copy Thẻ Tag
+            </button>
+          </div>
+          <textarea id="seo-out-tags" rows="4"
+            class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-xl p-3 text-xs text-stone-200 leading-relaxed outline-none resize-y"></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick-Select Slide-over Drawer -->
+  <div id="drawer-backdrop" class="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs hidden transition-opacity"></div>
+  <aside id="quick-drawer"
+    class="fixed top-0 right-0 z-50 h-full w-80 max-w-[90vw] bg-[#16121e] border-l border-amber-500/20 shadow-2xl transform translate-x-full transition-transform duration-200 flex flex-col">
+    <div class="p-4 border-b border-amber-500/15 flex items-center justify-between">
+      <h3 class="font-semibold text-sm text-white flex items-center gap-2">
+        <i data-lucide="zap" class="w-4 h-4 text-amber-400"></i>
+        Chọn nhanh Preset &amp; Bài mẫu
+      </h3>
+      <button id="btn-close-drawer" type="button" class="p-1 rounded-lg text-stone-400 hover:text-white hover:bg-slate-800">
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <div class="p-4 overflow-y-auto space-y-5 flex-1">
+      <!-- Quick Sample Poem CTA -->
+      <button id="btn-drawer-poem" type="button"
+        class="w-full py-2 px-3 rounded-xl text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 flex items-center justify-center gap-1.5 transition">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
+        <span>Nạp nhanh Bài Thơ Mẫu để phổ nhạc</span>
+      </button>
+
+      <!-- Demo Presets -->
+      <div class="space-y-2">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400">Tác phẩm mẫu (Demo)</p>
+        <div class="grid grid-cols-1 gap-2">
+          <button type="button" data-demo="bolero"
+            class="demo-preset-btn text-left p-2.5 rounded-xl bg-[#211b2c] hover:bg-amber-500/15 border border-stone-700/70 hover:border-amber-500/40 transition">
+            <div class="text-xs font-semibold text-amber-50">Mưa Đêm Phố Nhỏ</div>
+            <div class="text-[11px] text-stone-400">Bolero 4/4 • 72 BPM • Verse 1, 2 &amp; Chorus</div>
+          </button>
+          <button type="button" data-demo="danca"
+            class="demo-preset-btn text-left p-2.5 rounded-xl bg-[#211b2c] hover:bg-amber-500/15 border border-stone-700/70 hover:border-amber-500/40 transition">
+            <div class="text-xs font-semibold text-amber-50">Chiều Bến Sông Quê</div>
+            <div class="text-[11px] text-stone-400">Dân ca Nam Bộ • Vọng Kim Lang • Ngũ cung</div>
+          </button>
+          <button type="button" data-demo="vinahouse"
+            class="demo-preset-btn text-left p-2.5 rounded-xl bg-[#211b2c] hover:bg-amber-500/15 border border-stone-700/70 hover:border-amber-500/40 transition">
+            <div class="text-xs font-semibold text-amber-50">Đêm Sài Gòn Rực Rỡ</div>
+            <div class="text-[11px] text-stone-400">EDM / Vinahouse • 138 BPM • Club Vocal</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Genres: Traditional & Vietnamese -->
+      <div class="space-y-2">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400">Nhóm Truyền thống &amp; Việt Nam</p>
+        <div class="flex flex-wrap gap-1.5" id="quick-genre-chips">
+          <button type="button" data-genre="Bolero 4/4 chậm rãi (72 BPM)" class="quick-genre-btn px-2.5 py-1 rounded-lg text-xs bg-[#211b2c] hover:bg-amber-500 hover:text-stone-950 text-stone-200 transition">Nhạc Vàng / Bolero</button>
+          <button type="button" data-genre="Nhạc Vàng pha Cổ nhạc / Vọng cổ" class="quick-genre-btn px-2.5 py-1 rounded-lg text-xs bg-[#211b2c] hover:bg-amber-500 hover:text-stone-950 text-stone-200 transition">Pha Cổ Nhạc</button>
+          <button type="button" data-genre="Nhạc Dân Ca & Ngũ Cung 3 Miền" class="quick-genre-btn px-2.5 py-1 rounded-lg text-xs bg-[#211b2c] hover:bg-amber-500 hover:text-stone-950 text-stone-200 transition">Dân Ca &amp; Ngũ Cung</button>
+          <button type="button" data-genre="Nhạc Trữ Tình / Ballad sâu lắng" class="quick-genre-btn px-2.5 py-1 rounded-lg text-xs bg-[#211b2c] hover:bg-amber-500 hover:text-stone-950 text-stone-200 transition">Trữ Tình / Ballad</button>
+          <button type="button" data-genre="V-Pop Hiện Đại (105 BPM)" class="quick-genre-btn px-2.5 py-1 rounded-lg text-xs bg-[#211b2c] hover:bg-amber-500 hover:text-stone-950 text-stone-200 transition">Nhạc Trẻ / V-Pop</button>
+          <button type="button" data-genre="Nhạc Rock Mạnh Mẽ (Power Rock)" class="quick-genre-btn px-2.5 py-1 rounded-lg text-xs bg-[#211b2c] hover:bg-amber-500 hover:text-stone-950 text-stone-200 transition">Rock Mạnh Mẽ</button>
+          <button type="button" data-genre="EDM / Vinahouse Remix (138 BPM)" class="quick-genre-btn px-2.5 py-1 rounded-lg text-xs bg-[#211b2c] hover:bg-amber-500 hover:text-stone-950 text-stone-200 transition">EDM / Vinahouse</button>
+        </div>
+      </div>
+
+      <!-- Quick Genres: Modern & International -->
+      <div class="space-y-2">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400">Phong cách Mới &amp; Quốc tế</p>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-genre="Rap / Hip-Hop Melodic" class="quick-genre-btn px-2.5 py-1 rounded-lg text-xs bg-[#211b2c] hover:bg-amber-500 hover:text-stone-950 text-stone-200 transition">Rap / Hip-Hop</button>
+          <button type="button" data-genre="Cổ Phong / Hoa lời Việt (GuFeng)" class="quick-genre-btn px-2.5 py-1 rounded-lg text-xs bg-[#211b2c] hover:bg-amber-500 hover:text-stone-950 text-stone-200 transition">Hoa lời Việt</button>
+          <button type="button" data-genre="K-Pop lời Việt" class="quick-genre-btn px-2.5 py-1 rounded-lg text-xs bg-[#211b2c] hover:bg-amber-500 hover:text-stone-950 text-stone-200 transition">K-Pop lời Việt</button>
+          <button type="button" data-genre="J-Pop / Anime lời Việt" class="quick-genre-btn px-2.5 py-1 rounded-lg text-xs bg-[#211b2c] hover:bg-amber-500 hover:text-stone-950 text-stone-200 transition">J-Pop lời Việt</button>
+          <button type="button" data-genre="R&B / Soul đương đại" class="quick-genre-btn px-2.5 py-1 rounded-lg text-xs bg-[#211b2c] hover:bg-amber-500 hover:text-stone-950 text-stone-200 transition">R&amp;B / Soul</button>
+          <button type="button" data-genre="Retro Soul / City Pop" class="quick-genre-btn px-2.5 py-1 rounded-lg text-xs bg-[#211b2c] hover:bg-amber-500 hover:text-stone-950 text-stone-200 transition">Retro Soul</button>
+          <button type="button" data-genre="Indie & Acoustic mộc mạc" class="quick-genre-btn px-2.5 py-1 rounded-lg text-xs bg-[#211b2c] hover:bg-amber-500 hover:text-stone-950 text-stone-200 transition">Indie &amp; Acoustic</button>
+          <button type="button" data-genre="Afrobeats sôi động" class="quick-genre-btn px-2.5 py-1 rounded-lg text-xs bg-[#211b2c] hover:bg-amber-500 hover:text-stone-950 text-stone-200 transition">Afrobeats</button>
+          <button type="button" data-genre="Latin / Reggaeton cuồng nhiệt" class="quick-genre-btn px-2.5 py-1 rounded-lg text-xs bg-[#211b2c] hover:bg-amber-500 hover:text-stone-950 text-stone-200 transition">Latin / Reggaeton</button>
+          <button type="button" data-genre="Hyperpop điện tử" class="quick-genre-btn px-2.5 py-1 rounded-lg text-xs bg-[#211b2c] hover:bg-amber-500 hover:text-stone-950 text-stone-200 transition">Hyperpop</button>
+          <button type="button" data-genre="Tân cổ điển (Neoclassical)" class="quick-genre-btn px-2.5 py-1 rounded-lg text-xs bg-[#211b2c] hover:bg-amber-500 hover:text-stone-950 text-stone-200 transition">Tân cổ điển</button>
+          <button type="button" data-genre="Lofi Chill học bài / thư giãn" class="quick-genre-btn px-2.5 py-1 rounded-lg text-xs bg-[#211b2c] hover:bg-amber-500 hover:text-stone-950 text-stone-200 transition">Lofi Chill</button>
+          <button type="button" data-genre="Concept / Cinematic Epic" class="quick-genre-btn px-2.5 py-1 rounded-lg text-xs bg-[#211b2c] hover:bg-amber-500 hover:text-stone-950 text-stone-200 transition">Cinematic</button>
+        </div>
+      </div>
+
+      <!-- Quick Folk Melodies -->
+      <div class="space-y-2">
+        <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-400">Làn điệu dân ca tiêu biểu</p>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-folk="Vọng Kim Lang" class="quick-folk-btn px-2.5 py-1 rounded-lg text-xs bg-[#211b2c] hover:bg-rose-500 hover:text-white text-stone-200 transition">Vọng Kim Lang</button>
+          <button type="button" data-folk="Phi Vân Điệp Khúc" class="quick-folk-btn px-2.5 py-1 rounded-lg text-xs bg-[#211b2c] hover:bg-rose-500 hover:text-white text-stone-200 transition">Phi Vân Điệp Khúc</button>
+          <button type="button" data-folk="Dạ Cổ Hoài Lang" class="quick-folk-btn px-2.5 py-1 rounded-lg text-xs bg-[#211b2c] hover:bg-rose-500 hover:text-white text-stone-200 transition">Dạ Cổ Hoài Lang</button>
+          <button type="button" data-folk="Lý Con Sáo Gò Công" class="quick-folk-btn px-2.5 py-1 rounded-lg text-xs bg-[#211b2c] hover:bg-rose-500 hover:text-white text-stone-200 transition">Lý Con Sáo</button>
+          <button type="button" data-folk="Bèo Dạt Mây Trôi" class="quick-folk-btn px-2.5 py-1 rounded-lg text-xs bg-[#211b2c] hover:bg-rose-500 hover:text-white text-stone-200 transition">Bèo Dạt Mây Trôi</button>
+          <button type="button" data-folk="Hò Mái Nhì" class="quick-folk-btn px-2.5 py-1 rounded-lg text-xs bg-[#211b2c] hover:bg-rose-500 hover:text-white text-stone-200 transition">Hò Mái Nhì</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================
+      // 1. BUILT-IN DEMO DATASETS & SAMPLE POEMS
+      // =========================================================
+      const SAMPLE_POEMS = [
+        {
+          idea: 'Chiều mưa bên dòng sông quê, nhớ bóng dáng người thương xưa',
+          lyrics: `Chiều rơi lặng lẽ bên dòng sông
+Áo tím ai bay giữa gió đồng
+Bến cũ đò xưa người chẳng thấy
+Mưa về ướt lạnh cả mùa đông.
+
+Nhớ thuở hẹn hò dưới ánh trăng
+Câu hò điệu lý tiếng tơ giăng
+Nay người khuất nẻo nơi phố thị
+Để lại mình ta với vầng trăng.`
+        },
+        {
+          idea: 'Đêm Sài Gòn rực rỡ ánh đèn, giai điệu Vinahouse cuốn hút quên hết âu lo',
+          lyrics: `Đêm Sài Gòn lên đèn lấp lánh
+Tiếng nhạc dâng cao cuốn mây xanh
+Tay trong tay mình quên hết mệt nhoài
+Hòa vào nhịp bass cháy đến ban mai.`
+        }
+      ];
+
+      const DEMO_TRACKS = {
+        bolero: {
+          title: 'Mưa Đêm Phố Nhỏ',
+          genre: 'Bolero 4/4 chậm rãi (72 BPM)',
+          key: 'Am',
+          region: 'mientay',
+          idea: 'Đêm mưa nhớ người yêu cũ ở phố nhỏ, tiếng đàn guitar buồn da diết',
+          style: 'Vietnamese Bolero, 1970s Saigon retro style, slow rumba rhythm, 72 BPM, warm nylon acoustic guitar arpeggio, soft bassline, melancholic accordion fills, emotional warm female vocal with gentle Mekong Delta Vietnamese accent, nostalgic atmosphere, clean analog mix',
+          rawLyricsWithChords: `[Intro]
+[Nylon Acoustic Guitar Solo, slow Bolero rhythm, melancholic]
+
+[Verse 1]
+[Soft emotional Southern Vietnamese female vocal]
+(Am) Mưa rơi lặng lẽ trên (Dm) con phố nhỏ đêm nay
+(E7) Nghe từng giọt buồn thấm (Am) sâu vào trong tim gầy
+(F) Người xưa nay đã (Dm) về nơi phương trời xa
+(E7) Để lại mình em đếm (Am) bước mưa qua.
+
+[Verse 2]
+[Gentle accordion counter-melody, nostalgic mood]
+(Am) Đèn khuya hiu hắt soi (Dm) bóng dáng ai ngang qua
+(E7) Tiếng đàn guitar buồn (Am) ngân nga giữa đêm tà
+(F) Gió lạnh luồn qua (Dm) mái hiên cũ năm xưa
+(E7) Kỷ niệm ùa về (Am) theo từng giọt mưa.
+
+[Chorus]
+[Soaring emotional vocal, soft strings swell]
+(Dm) Đêm nay mưa rơi (Am) ngã nghiêng hàng cây
+(E7) Thương nhớ người đi (Am) khuất xa tầm tay
+(F) Câu hẹn năm xưa (Dm) nay hóa mây bay
+(E7) Phố nhỏ đèn khuya (Am) ướt lạnh vai gầy.
+
+[Outro]
+[Nylon Guitar fade out, soft rain ambience]`,
+          abc: `X:1
+T:Mưa Đêm Phố Nhỏ
+C:AI Music Studio
+M:4/4
+L:1/8
+Q:1/4=72
+K:Am
+P:Phiên Khúc 1 (Verse 1)
+"Am" E2 A2 c2 B2 | "Dm" A4 F2 D2 | "E7" E2 ^G2 B2 A2 | "Am" E6 z2 |
+w: Mưa rơi lặng lẽ | trên con phố | nhỏ đêm nay nghe | buồn
+"F" c2 c2 A2 F2 | "Dm" D4 F2 A2 | "E7" B2 ^G2 E2 G2 | "Am" A6 z2 |
+w: Người xưa nay đã | về nơi phương | trời xa khuất lối | về
+P:Phiên Khúc 2 (Verse 2)
+"Am" A2 c2 e2 c2 | "Dm" d4 c2 A2 | "E7" B2 ^G2 E2 B2 | "Am" c6 z2 |
+w: Đèn khuya hiu hắt | soi bóng dáng | ai ngang qua phố | vắng
+"F" A2 c2 A2 F2 | "Dm" D4 F2 A2 | "E7" ^G2 B2 G2 E2 | "Am" A6 z2 |
+w: Kỷ niệm ùa về | theo từng giọt | mưa rơi trong đêm | khuya
+P:Điệp Khúc (Chorus)
+"Dm" d2 d2 c2 A2 | "Am" c4 A2 E2 | "E7" B2 B2 A2 ^G2 | "Am" A6 z2 |
+w: Đêm nay mưa rơi | ngã nghiêng hàng | cây thương nhớ người | đi
+"F" c2 A2 F2 A2 | "Dm" d4 c2 B2 | "E7" ^G2 E2 B2 G2 | "Am" A8 |]
+w: Phố nhỏ đèn khuya | ướt lạnh vai | gầy nhớ mãi không | nguôi`
+        },
+        danca: {
+          title: 'Chiều Bến Sông Quê',
+          genre: 'Bolero Dân ca Nam Bộ Ngũ cung',
+          key: 'G',
+          region: 'mientay',
+          idea: 'Chiều quê miền Tây nghe tiếng đàn tranh, nhớ điệu Vọng Kim Lang bên dòng sông',
+          style: 'Southern Vietnamese Folk Music, Vong Kim Lang pentatonic melody, 76 BPM, Dan Tranh zither, Dan Bau monochord, bamboo flute, gentle Bolero bass groove, sweet lyrical Mekong Delta female vocal, warm acoustic mix',
+          rawLyricsWithChords: `[Intro]
+[Dan Tranh and Dan Bau pentatonic duet, gentle bamboo flute]
+
+[Verse 1]
+[Sweet Mekong Delta Vietnamese vocal, traditional ornaments]
+(G) Chiều buông nắng tắt bên (Em) bến sông quê
+(C) Cánh cò bay lả đưa (D7) gió thu về
+(G) Tiếng đàn tranh ngân (Em) khúc Vọng Kim Lang
+(D7) Nghe lòng man mác thương (G) nhớ mênh mang.
+
+[Chorus]
+(C) Ai đi xa xứ có (G) nhớ câu hò
+(Am) Dòng sông nước chảy (D7) con đò sang ngang
+(G) Về thăm quê cũ (Em) ngã bóng hàng dừa
+(D7) Ngọt ngào điệu lý (G) như thuở ngày xưa.
+
+[Outro]
+[Bamboo flute solo fading out softly]`,
+          abc: `X:1
+T:Chiều Bến Sông Quê (Âm hưởng Vọng Kim Lang)
+C:AI Music Studio
+M:4/4
+L:1/8
+Q:1/4=76
+K:G
+P:Phiên Khúc (Verse)
+"G" D2 G2 A2 B2 | "Em" d4 B2 G2 | "C" E2 G2 A2 G2 | "D7" A6 z2 |
+w: Chiều buông nắng tắt | bên bến sông | quê cánh cò bay | lả
+"G" B2 d2 e2 d2 | "Em" B4 A2 G2 | "D7" A2 G2 E2 D2 | "G" G6 z2 |
+w: Tiếng đàn tranh ngân | khúc Vọng Kim | Lang thương nhớ mênh | mang
+P:Điệp Khúc (Chorus)
+"C" e2 e2 d2 B2 | "G" d4 B2 A2 | "Am" A2 G2 E2 G2 | "D7" A6 z2 |
+w: Ai đi xa xứ | có nhớ câu | hò dòng sông nước | chảy
+"G" B2 A2 G2 E2 | "Em" G4 A2 B2 | "D7" d2 B2 A2 B2 | "G" G8 |]
+w: Về thăm quê cũ | ngọt ngào điệu | lý thuở ngày | xưa`
+        },
+        vinahouse: {
+          title: 'Đêm Sài Gòn Rực Rỡ',
+          genre: 'EDM / Vinahouse Remix (138 BPM)',
+          key: 'Am',
+          region: 'miennam',
+          idea: 'Đêm Sài Gòn sôi động, ánh đèn neon, giai điệu Vinahouse bùng nổ năng lượng',
+          style: 'Vietnamese Vinahouse EDM Remix, 138 BPM, punchy four-on-the-floor club kick, bouncy off-beat bassline, bright supersaw lead synth, energetic build-up and festival drop, clear modern Vietnamese female pop vocal, wide stereo master',
+          rawLyricsWithChords: `[Intro]
+[High-energy Vinahouse synth pluck, 138 BPM kick build-up]
+
+[Verse 1]
+[Energetic modern Vietnamese female vocal]
+(Am) Đêm Sài Gòn lên đèn (F) rực rỡ khắp phố phường
+(C) Nhịp tim đập nhanh hòa (G) theo tiếng nhạc vấn vương
+(Am) Quên đi bao âu lo (F) ngày dài vừa đi qua
+(C) Đưa tay lên cao cùng (G) cháy hết đêm nay.
+
+[Build-up]
+[Snare roll accelerating, synth riser]
+(F) Ba, hai, một... (G) bùng nổ lên nào!
+
+[Drop]
+[Heavy Vinahouse bouncy bassline, catchy lead melody]
+
+[Chorus]
+(Am) Bay lên cùng ánh sáng (F) đêm không ngủ
+(C) Tiếng bass vang rền cuốn (G) trôi mọi ưu tư
+(Am) Sài Gòn rực rỡ trong (F) từng nhịp tim
+(C) Cháy hết mình cho (G) tuổi trẻ không phai (Am) tàn!`,
+          abc: `X:1
+T:Đêm Sài Gòn Rực Rỡ (Vinahouse Lead)
+C:AI Music Studio
+M:4/4
+L:1/8
+Q:1/4=138
+K:Am
+P:Verse 1
+"Am" A2 c2 e2 e2 | "F" f2 e2 c2 A2 | "C" G2 c2 e2 d2 | "G" d4 B2 G2 |
+w: Đêm Sài Gòn lên | đèn rực rỡ khắp | phố phường nhịp tim | đập nhanh
+"Am" A2 c2 e2 g2 | "F" f2 e2 c2 A2 | "C" e2 d2 c2 B2 | "G" B6 z2 |
+w: Quên đi bao âu | lo ngày dài vừa | đi qua cháy hết | đêm
+P:Chorus / Drop Lead
+"Am" a2 a2 g2 e2 | "F" f4 e2 c2 | "C" g2 g2 e2 d2 | "G" d4 B2 G2 |
+w: Bay lên cùng ánh | sáng đêm không | ngủ tiếng bass vang | rền cuốn trôi
+"Am" a2 g2 e2 c2 | "F" f2 e2 c2 A2 | "C" e2 d2 c2 B2 | "Am" A8 |]
+w: Sài Gòn rực rỡ | trong từng nhịp tim | cháy hết tuổi trẻ | này`
+        }
+      };
+
+      // Regional dialect phonetic rules (for Suno AI vocal optimization)
+      const DIALECT_RULES = {
+        standard: [],
+        mientay: [
+          [/\bvề\b/g, 'zìa'], [/\bVề\b/g, 'Zìa'],
+          [/\bngã\b/g, 'ngà'], [/\bNgã\b/g, 'Ngà'],
+          [/\bvậy\b/g, 'zậy'], [/\bVậy\b/g, 'Zậy'],
+          [/\bgiờ\b/g, 'dờ'], [/\bGiờ\b/g, 'Dờ'],
+          [/\btrời\b/g, 'tời'], [/\bTrời\b/g, 'Tời']
+        ],
+        miennam: [
+          [/\bvậy\b/g, 'dậy'], [/\bVậy\b/g, 'Dậy'],
+          [/\bvề\b/g, 'dề'], [/\bVề\b/g, 'Dề']
+        ],
+        mienbac: [],
+        mientrung: [
+          [/\bđâu\b/g, 'mô'], [/\bĐâu\b/g, 'Mô'],
+          [/\bgì\b/g, 'chi'], [/\bGì\b/g, 'Chi']
+        ]
+      };
+
+      const REGION_STYLE_TAGS = {
+        standard: 'standard Vietnamese vocal',
+        mientay: 'gentle Mekong Delta Vietnamese accent',
+        miennam: 'sweet Southern Saigon Vietnamese accent',
+        mienbac: 'clear Northern Vietnamese accent',
+        mientrung: 'soulful Central Hue Vietnamese accent'
+      };
+
+      // =========================================================
+      // 2. APPLICATION STATE
+      // =========================================================
+      const state = {
+        apiKey: '',
+        model: 'gemini-2.5-flash',
+        rawSunoLyrics: DEMO_TRACKS.bolero.rawLyricsWithChords,
+        visualObj: null,
+        synthControl: null,
+        fallbackPlaying: false,
+        fallbackLoop: false,
+        fallbackAudioCtx: null,
+        fallbackTimeouts: [],
+        fallbackRaf: null,
+        fallbackStartMs: 0,
+        fallbackTotalMs: 0,
+        poemIndex: 0,
+        isBusy: false
+      };
+
+      // =========================================================
+      // 3. DOM REFERENCES
+      // =========================================================
+      const el = {
+        apiKeyBar: document.getElementById('api-key-bar'),
+        inputApiKey: document.getElementById('input-api-key'),
+        selectModel: document.getElementById('select-model'),
+        keyStatusDot: document.getElementById('key-status-dot'),
+        inputIdea: document.getElementById('input-idea'),
+        inputLyrics: document.getElementById('input-lyrics'),
+        selectGenre: document.getElementById('select-genre'),
+        selectKey: document.getElementById('select-key'),
+        selectFolk: document.getElementById('select-folk'),
+        selectVocal: document.getElementById('select-vocal'),
+        selectRegion: document.getElementById('select-region'),
+        selectInstruments: document.getElementById('select-instruments'),
+        inputInstruments: document.getElementById('input-instruments'),
+        btnSynthLoop: document.getElementById('btn-synth-loop'),
+        btnSynthRestart: document.getElementById('btn-synth-restart'),
+        synthProgressFill: document.getElementById('synth-progress-fill'),
+        synthClock: document.getElementById('synth-clock'),
+        inputSynthTempo: document.getElementById('input-synth-tempo'),
+        btnCompose: document.getElementById('btn-compose'),
+        btnComposeText: document.getElementById('btn-compose-text'),
+        btnGenLyrics: document.getElementById('btn-gen-lyrics'),
+        abcEditor: document.getElementById('abc-editor'),
+        abcLintBadge: document.getElementById('abc-lint-badge'),
+        sheetPaper: document.getElementById('sheet-paper'),
+        audioControls: document.getElementById('abc-audio-controls'),
+        audioStatusText: document.getElementById('audio-status-text'),
+        btnFallbackSynth: document.getElementById('btn-fallback-synth'),
+        fallbackSynthLabel: document.getElementById('fallback-synth-label'),
+        sunoStyle: document.getElementById('suno-style'),
+        sunoLyrics: document.getElementById('suno-lyrics'),
+        chkHideChords: document.getElementById('chk-hide-chords'),
+        chkUseDialect: document.getElementById('chk-use-dialect'),
+        drawer: document.getElementById('quick-drawer'),
+        drawerBackdrop: document.getElementById('drawer-backdrop'),
+        toastContainer: document.getElementById('toast-container')
+      };
+
+      // =========================================================
+      // 4. UTILITIES (TOAST, CLIPBOARD, STORAGE)
+      // =========================================================
+      function showToast(message, type = 'info') {
+        const colors = {
+          info: 'bg-slate-800 border-stone-700/80 text-amber-50',
+          success: 'bg-emerald-950/95 border-emerald-500/40 text-emerald-200',
+          warning: 'bg-amber-950/95 border-amber-500/40 text-amber-200',
+          error: 'bg-rose-950/95 border-rose-500/40 text-rose-200'
+        };
+        const toast = document.createElement('div');
+        toast.className = `pointer-events-auto px-3.5 py-2.5 rounded-xl border shadow-xl text-xs font-medium flex items-center gap-2 transition-all duration-200 ${colors[type] || colors.info}`;
+        toast.textContent = message;
+        el.toastContainer.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transform = 'translateY(8px)';
+          setTimeout(() => toast.remove(), 220);
+        }, 3200);
+      }
+
+      async function copyText(text, label) {
+        if (!text || !text.trim()) {
+          showToast('Không có nội dung để sao chép.', 'warning');
+          return;
+        }
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+          } else {
+            throw new Error('Clipboard API unavailable');
+          }
+          showToast(`Đã sao chép ${label}!`, 'success');
+        } catch (_) {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast(`Đã sao chép ${label}!`, 'success');
+          } catch (err) {
+            showToast('Không thể tự động sao chép, vui lòng bôi đen copy thủ công.', 'error');
+          }
+        }
+      }
+
+      function saveKeyToStorage(key) {
+        try {
+          if (key) localStorage.setItem('ai_music_studio_gemini_key', key);
+          else localStorage.removeItem('ai_music_studio_gemini_key');
+        } catch (_) {}
+      }
+
+      function loadKeyFromStorage() {
+        try {
+          return localStorage.getItem('ai_music_studio_gemini_key') || '';
+        } catch (_) {
+          return '';
+        }
+      }
+
+      function updateKeyStatusUI() {
+        if (state.apiKey) {
+          el.keyStatusDot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        } else {
+          el.keyStatusDot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        }
+      }
+
+      // =========================================================
+      // 5. SUNO LYRICS FILTER (HIDE CHORDS + DIALECT PHONETICS)
+      // =========================================================
+      function formatSunoLyrics(rawText) {
+        let out = rawText || '';
+        if (el.chkHideChords.checked) {
+          // Strip inline chord markers like (Am), (Dm7), (E7), (F#m), (C/G)
+          out = out.replace(/\([A-G][#b]?(?:m|maj|min|dim|aug|sus|add)?[0-9]?(?:\/[A-G][#b]?)?\)\s*/g, '');
+        }
+        if (el.chkUseDialect.checked) {
+          const rules = DIALECT_RULES[el.selectRegion.value] || [];
+          for (const [regex, replacement] of rules) {
+            out = out.replace(regex, replacement);
+          }
+        }
+        return out.trim();
+      }
+
+      function updateTelemetry() {
+        const keyBadge = document.getElementById('telemetry-key');
+        const regBadge = document.getElementById('telemetry-region');
+        if (keyBadge) {
+          keyBadge.textContent = el.selectKey.value === 'auto' ? 'Auto' : el.selectKey.value;
+        }
+        if (regBadge) {
+          const labels = {
+            standard: 'Phổ thông',
+            mientay: 'Miền Tây',
+            miennam: 'Miền Nam',
+            mienbac: 'Miền Bắc',
+            mientrung: 'Miền Trung'
+          };
+          regBadge.textContent = labels[el.selectRegion.value] || 'Phổ thông';
+        }
+      }
+
+      function refreshSunoLyricsDisplay() {
+        el.sunoLyrics.value = formatSunoLyrics(state.rawSunoLyrics);
+      }
+
+      function syncRegionToStyle() {
+        const current = el.sunoStyle.value.trim();
+        if (!current) return;
+        const targetTag = REGION_STYLE_TAGS[el.selectRegion.value] || REGION_STYLE_TAGS.standard;
+        const allTags = Object.values(REGION_STYLE_TAGS);
+        let updated = current;
+        let replaced = false;
+        for (const tag of allTags) {
+          const re = new RegExp(tag.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+          if (re.test(updated)) {
+            updated = updated.replace(re, targetTag);
+            replaced = true;
+          }
+        }
+        if (!replaced) {
+          updated = updated.replace(/,\s*$/, '') + ', ' + targetTag;
+        }
+        el.sunoStyle.value = updated;
+      }
+
+      // =========================================================
+      // 6. ABC LINTER & SANITIZER
+      // =========================================================
+      function lintABC(abcText) {
+        const lines = abcText.split('\n');
+        const hasX = lines.some(l => /^X\s*:/.test(l.trim()));
+        const hasT = lines.some(l => /^T\s*:/.test(l.trim()));
+        const hasK = lines.some(l => /^K\s*:/.test(l.trim()));
+        const musicLines = lines.filter(l => l.trim() && !/^[A-Za-z%]\s*:/.test(l.trim()) && !l.trim().startsWith('%'));
+
+        if (!hasX || !hasT || !hasK || musicLines.length === 0) {
+          el.abcLintBadge.textContent = 'Thiếu Header ABC';
+          el.abcLintBadge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30';
+          return false;
+        }
+        el.abcLintBadge.textContent = `Hợp lệ • ${musicLines.length} dòng nhạc`;
+        el.abcLintBadge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+        return true;
+      }
+
+      function sanitizeABC(abcText) {
+        let text = abcText.replace(/```abc|```/gi, '').trim();
+        const lines = text.split('\n').map(l => l.trimEnd());
+        const hasX = lines.some(l => /^X\s*:/.test(l));
+        const hasM = lines.some(l => /^M\s*:/.test(l));
+        const hasL = lines.some(l => /^L\s*:/.test(l));
+        const hasK = lines.some(l => /^K\s*:/.test(l));
+        const header = [];
+        if (!hasX) header.push('X:1');
+        if (!lines.some(l => /^T\s*:/.test(l))) header.push('T:Tác phẩm mới');
+        if (!hasM) header.push('M:4/4');
+        if (!hasL) header.push('L:1/8');
+        if (!hasK) header.push('K:Am');
+        return (header.length ? header.join('\n') + '\n' : '') + lines.join('\n');
+      }
+
+      // =========================================================
+      // 7. ABCJS RENDERING & AUDIO SYNTHESIS
+      // =========================================================
+      function formatClock(ms) {
+        const totalSec = Math.max(0, Math.floor(ms / 1000));
+        const m = Math.floor(totalSec / 60);
+        const s = totalSec % 60;
+        return `${m}:${s < 10 ? '0' : ''}${s}`;
+      }
+
+      function stopFallbackSynth(resetUI = true) {
+        state.fallbackTimeouts.forEach(t => clearTimeout(t));
+        state.fallbackTimeouts = [];
+        if (state.fallbackRaf) {
+          cancelAnimationFrame(state.fallbackRaf);
+          state.fallbackRaf = null;
+        }
+        if (state.fallbackAudioCtx) {
+          try { state.fallbackAudioCtx.close(); } catch (_) {}
+          state.fallbackAudioCtx = null;
+        }
+        state.fallbackPlaying = false;
+        el.fallbackSynthLabel.textContent = 'Nghe thử';
+        if (resetUI) {
+          el.synthProgressFill.style.width = '0%';
+          el.synthClock.textContent = '0:00';
+        }
+      }
+
+      function renderFallbackSheetSVG(abcText) {
+        const lines = abcText.split('\n').map(l => l.trim());
+        const getMeta = (k, def) => {
+          const ln = lines.find(l => l.startsWith(k + ':'));
+          return ln ? ln.slice(k.length + 1).trim() : def;
+        };
+        const title = getMeta('T', 'Bản Ký Âm');
+        const composer = getMeta('C', 'AI Music Studio');
+        const meter = getMeta('M', '4/4');
+        const keySig = getMeta('K', 'Am');
+        const tempoRaw = getMeta('Q', '1/4=72');
+        const bpm = (tempoRaw.match(/(\d+)\s*$/) || ['', '72'])[1];
+
+        const staves = [];
+        let pendingPart = '';
+        for (let i = 0; i < lines.length; i++) {
+          const ln = lines[i];
+          if (!ln || ln.startsWith('%')) continue;
+          if (ln.startsWith('P:')) { pendingPart = ln.slice(2).trim(); continue; }
+          if (/^[A-Za-z]:/.test(ln)) continue;
+          const lyricLn = (lines[i + 1] && lines[i + 1].startsWith('w:')) ? lines[++i].slice(2).trim() : '';
+          staves.push({ part: pendingPart, music: ln, lyrics: lyricLn });
+          pendingPart = '';
+        }
+
+        const pitchY = { C: 58, D: 54, E: 50, F: 46, G: 42, A: 38, B: 34, c: 30, d: 26, e: 22, f: 18, g: 14, a: 10, b: 6 };
+        const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const staffH = 98;
+        const headerH = 74;
+        const totalH = headerH + Math.max(1, staves.length) * staffH + 16;
+
+        let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 ${totalH}" width="700" height="${totalH}" style="background:#fdfaf3;font-family:Inter,sans-serif">`;
+        svg += `<text x="350" y="28" text-anchor="middle" font-size="20" font-weight="700" fill="#0f172a">${esc(title)}</text>`;
+        svg += `<text x="680" y="48" text-anchor="end" font-size="11" fill="#475569">${esc(composer)}</text>`;
+        svg += `<text x="20" y="48" font-size="11" font-weight="600" fill="#334155">♩ = ${esc(bpm)}  |  Nhịp ${esc(meter)}  |  Tone ${esc(keySig)}</text>`;
+
+        staves.forEach((st, idx) => {
+          const y0 = headerH + idx * staffH;
+          if (st.part) {
+            svg += `<text x="20" y="${y0 - 6}" font-size="11" font-weight="700" fill="#b45309">${esc(st.part)}</text>`;
+          }
+          for (let l = 0; l < 5; l++) {
+            const ly = y0 + 18 + l * 8;
+            svg += `<line x1="20" y1="${ly}" x2="680" y2="${ly}" stroke="#a8a29e" stroke-width="1"/>`;
+          }
+          svg += `<text x="24" y="${y0 + 48}" font-size="34" fill="#1e293b">𝄞</text>`;
+          const bars = st.music.split('|').filter(b => b.trim() && b.trim() !== ']');
+          const lyricBars = st.lyrics.split('|');
+          const barW = 610 / Math.max(1, bars.length);
+
+          bars.forEach((bar, bIdx) => {
+            const bx = 62 + bIdx * barW;
+            if (bIdx > 0) svg += `<line x1="${bx}" y1="${y0 + 18}" x2="${bx}" y2="${y0 + 50}" stroke="#475569" stroke-width="1.2"/>`;
+            const chordMatch = bar.match(/"([^"]+)"/);
+            if (chordMatch) {
+              svg += `<text x="${bx + 6}" y="${y0 + 11}" font-size="11" font-weight="700" fill="#0f172a">${esc(chordMatch[1])}</text>`;
+            }
+            const cleanBar = bar.replace(/"[^"]*"/g, '');
+            const notes = cleanBar.match(/[A-Ga-g]/g) || [];
+            const step = (barW - 18) / Math.max(1, notes.length);
+            notes.forEach((n, nIdx) => {
+              const nx = bx + 14 + nIdx * step;
+              const ny = y0 + (pitchY[n] !== undefined ? pitchY[n] : 34);
+              svg += `<ellipse cx="${nx}" cy="${ny}" rx="4.2" ry="3.2" fill="#0f172a" transform="rotate(-15 ${nx} ${ny})"/>`;
+              svg += `<line x1="${nx + 3.8}" y1="${ny}" x2="${nx + 3.8}" y2="${ny - 20}" stroke="#0f172a" stroke-width="1.2"/>`;
+            });
+            const lText = (lyricBars[bIdx] || '').trim();
+            if (lText) {
+              svg += `<text x="${bx + 6}" y="${y0 + 74}" font-size="11" fill="#334155">${esc(lText)}</text>`;
+            }
+          });
+          svg += `<line x1="680" y1="${y0 + 18}" x2="680" y2="${y0 + 50}" stroke="#0f172a" stroke-width="2"/>`;
+        });
+        svg += '</svg>';
+        return svg;
+      }
+
+      function renderSheetAndAudio() {
+        const abcText = el.abcEditor.value.trim();
+        lintABC(abcText);
+        stopFallbackSynth();
+
+        if (!abcText) {
+          el.sheetPaper.innerHTML = '<p class="text-sm text-stone-400 text-center py-8">Chưa có mã ký âm ABC.</p>';
+          return;
+        }
+
+        if (typeof window.ABCJS === 'undefined') {
+          el.sheetPaper.innerHTML = renderFallbackSheetSVG(abcText);
+          el.audioStatusText.textContent = 'Đang dùng bộ vẽ khuông nhạc tích hợp — nhấn "Phát Synth Dự Phòng (Offline)" để nghe thử.';
+          return;
+        }
+
+        try {
+          const visualObjs = window.ABCJS.renderAbc('sheet-paper', abcText, {
+            responsive: 'resize',
+            add_classes: true,
+            staffwidth: 680,
+            paddingtop: 10,
+            paddingbottom: 16,
+            paddingleft: 10,
+            paddingright: 10
+          });
+          state.visualObj = visualObjs && visualObjs[0] ? visualObjs[0] : null;
+          initAbcjsAudio(state.visualObj);
+        } catch (err) {
+          el.sheetPaper.innerHTML = `<p class="text-xs text-rose-600 p-4">Lỗi cú pháp ABC: ${err.message}</p>`;
+        }
+      }
+
+      function initAbcjsAudio(visualObj) {
+        el.audioControls.innerHTML = '';
+        if (!visualObj || !window.ABCJS || !window.ABCJS.synth || !window.ABCJS.synth.supportsAudio()) {
+          el.audioStatusText.textContent = 'Trình duyệt không hỗ trợ ABCJS Synth, hãy dùng nút Synth Dự Phòng bên phải.';
+          return;
+        }
+
+        try {
+          const synthControl = new window.ABCJS.synth.SynthController();
+          synthControl.load('#abc-audio-controls', null, {
+            displayLoop: true,
+            displayRestart: true,
+            displayPlay: true,
+            displayProgress: true,
+            displayWarp: true
+          });
+
+          const createSynth = new window.ABCJS.synth.CreateSynth();
+          createSynth.init({ visualObj }).then(() => {
+            synthControl.setTune(visualObj, false, {
+              chordsOff: false
+            }).then(() => {
+              el.audioStatusText.textContent = 'Sẵn sàng phát nhạc (ABCJS Web Audio + Hợp âm đệm).';
+            }).catch(() => {
+              el.audioStatusText.textContent = 'Không tải được SoundFont từ mạng — bạn có thể bấm "Phát Synth Dự Phòng (Offline)".';
+            });
+          }).catch(() => {
+            el.audioStatusText.textContent = 'Không khởi tạo được ABCJS Audio — hãy dùng "Phát Synth Dự Phòng (Offline)".';
+          });
+          state.synthControl = synthControl;
+        } catch (_) {
+          el.audioStatusText.textContent = 'Hãy bấm "Phát Synth Dự Phòng (Offline)" để nghe thử giai điệu.';
+        }
+      }
+
+      // Lightweight 100% Offline Web Audio API Synthesizer with Tempo %, Progress, Clock & Loop
+      function playFallbackSynth(forceRestart = false) {
+        if (state.fallbackPlaying && !forceRestart) {
+          stopFallbackSynth();
+          return;
+        }
+        if (forceRestart) stopFallbackSynth();
+
+        const abcText = el.abcEditor.value;
+        const bpmMatch = abcText.match(/Q\s*:\s*(?:\d+\/\d+\s*=\s*)?(\d+)/);
+        const baseBpm = bpmMatch ? Math.max(40, Math.min(220, parseInt(bpmMatch[1], 10))) : 80;
+        const tempoPct = Math.max(50, Math.min(200, parseInt(el.inputSynthTempo.value, 10) || 100));
+        const effectiveBpm = baseBpm * (tempoPct / 100);
+        const unitSec = (60 / effectiveBpm) / 2; // L:1/8 default
+
+        const baseFreq = {
+          C: 261.63, D: 293.66, E: 329.63, F: 349.23, G: 392.00, A: 440.00, B: 493.88,
+          c: 523.25, d: 587.33, e: 659.25, f: 698.46, g: 783.99, a: 880.00, b: 987.77
+        };
+
+        // Extract melody lines (ignore headers & w: lyrics & "Chords")
+        const melodyStr = abcText
+          .split('\n')
+          .filter(l => l.trim() && !/^[A-Za-z]\s*:/.test(l.trim()) && !l.trim().startsWith('%'))
+          .join(' ')
+          .replace(/"[^"]*"/g, ' ');
+
+        const tokenRegex = /(\^|_)?([A-Ga-gz])([',]*)(\d+)?/g;
+        const events = [];
+        let m;
+        while ((m = tokenRegex.exec(melodyStr)) !== null) {
+          const [, acc, letter, oct, lenStr] = m;
+          const dur = (lenStr ? parseInt(lenStr, 10) : 1) * unitSec;
+          if (letter === 'z') {
+            events.push({ freq: 0, dur });
+          } else if (baseFreq[letter]) {
+            let freq = baseFreq[letter];
+            if (acc === '^') freq *= Math.pow(2, 1 / 12);
+            if (acc === '_') freq *= Math.pow(2, -1 / 12);
+            if (oct) {
+              for (const ch of oct) {
+                if (ch === "'") freq *= 2;
+                if (ch === ',') freq /= 2;
+              }
+            }
+            events.push({ freq, dur });
+          }
+        }
+
+        if (!events.length) {
+          showToast('Không tìm thấy nốt nhạc hợp lệ trong mã ABC.', 'warning');
+          return;
+        }
+
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) {
+          showToast('Trình duyệt không hỗ trợ Web Audio API.', 'error');
+          return;
+        }
+
+        const ctx = new AudioCtx();
+        state.fallbackAudioCtx = ctx;
+        state.fallbackPlaying = true;
+        el.fallbackSynthLabel.textContent = 'Dừng';
+
+        let now = ctx.currentTime + 0.05;
+        let totalMs = 0;
+
+        events.forEach(ev => {
+          if (ev.freq > 0) {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(ev.freq, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.exponentialRampToValueAtTime(0.22, now + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + Math.max(0.08, ev.dur * 0.92));
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now);
+            osc.stop(now + ev.dur);
+          }
+          now += ev.dur;
+          totalMs += ev.dur * 1000;
+        });
+
+        state.fallbackStartMs = performance.now();
+        state.fallbackTotalMs = Math.max(100, totalMs);
+
+        function tickProgress() {
+          if (!state.fallbackPlaying) return;
+          const elapsed = Math.min(state.fallbackTotalMs, performance.now() - state.fallbackStartMs);
+          const pct = (elapsed / state.fallbackTotalMs) * 100;
+          el.synthProgressFill.style.width = pct.toFixed(1) + '%';
+          el.synthClock.textContent = `${formatClock(elapsed)} / ${formatClock(state.fallbackTotalMs)}`;
+          state.fallbackRaf = requestAnimationFrame(tickProgress);
+        }
+        state.fallbackRaf = requestAnimationFrame(tickProgress);
+
+        const endTimer = setTimeout(() => {
+          if (state.fallbackLoop && state.fallbackPlaying) {
+            playFallbackSynth(true);
+          } else {
+            stopFallbackSynth();
+          }
+        }, totalMs + 150);
+        state.fallbackTimeouts.push(endTimer);
+      }
+
+      // =========================================================
+      // 8. EXPORT PNG & PDF
+      // =========================================================
+      function exportSheetToPNG() {
+        const svg = el.sheetPaper.querySelector('svg');
+        if (!svg) {
+          showToast('Chưa có bản ký âm để xuất ảnh PNG.', 'warning');
+          return;
+        }
+        try {
+          const clone = svg.cloneNode(true);
+          const bbox = svg.getBoundingClientRect();
+          const width = Math.max(800, Math.ceil(bbox.width));
+          const height = Math.max(400, Math.ceil(bbox.height));
+          clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+          clone.setAttribute('width', width);
+          clone.setAttribute('height', height);
+
+          const svgData = new XMLSerializer().serializeToString(clone);
+          const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+          const url = URL.createObjectURL(svgBlob);
+
+          const img = new Image();
+          img.onload = function () {
+            const scale = 2;
+            const canvas = document.createElement('canvas');
+            canvas.width = (width + 60) * scale;
+            canvas.height = (height + 60) * scale;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.scale(scale, scale);
+            ctx.drawImage(img, 30, 30, width, height);
+            URL.revokeObjectURL(url);
+
+            const link = document.createElement('a');
+            link.download = 'ai-music-studio-sheet.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+            showToast('Đã tải xuống bản ký âm PNG (2x HD)!', 'success');
+          };
+          img.onerror = function () {
+            URL.revokeObjectURL(url);
+            showToast('Lỗi khi kết xuất PNG từ SVG.', 'error');
+          };
+          img.src = url;
+        } catch (err) {
+          showToast('Không thể xuất PNG: ' + err.message, 'error');
+        }
+      }
+
+      function exportSheetToPDF() {
+        const svg = el.sheetPaper.querySelector('svg');
+        if (!svg) {
+          showToast('Chưa có bản ký âm để xuất PDF.', 'warning');
+          return;
+        }
+        if (window.jspdf && window.jspdf.jsPDF) {
+          try {
+            const clone = svg.cloneNode(true);
+            const bbox = svg.getBoundingClientRect();
+            const width = Math.max(760, Math.ceil(bbox.width));
+            const height = Math.max(400, Math.ceil(bbox.height));
+            clone.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+            clone.setAttribute('width', width);
+            clone.setAttribute('height', height);
+            const svgData = new XMLSerializer().serializeToString(clone);
+            const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
+            const url = URL.createObjectURL(svgBlob);
+            const img = new Image();
+            img.onload = function () {
+              const scale = 2;
+              const canvas = document.createElement('canvas');
+              canvas.width = width * scale;
+              canvas.height = height * scale;
+              const ctx = canvas.getContext('2d');
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(0, 0, canvas.width, canvas.height);
+              ctx.scale(scale, scale);
+              ctx.drawImage(img, 0, 0, width, height);
+              URL.revokeObjectURL(url);
+
+              const { jsPDF } = window.jspdf;
+              const doc = new jsPDF({ orientation: 'p', unit: 'mm', format: 'a4' });
+              const pageW = doc.internal.pageSize.getWidth();
+              const pageH = doc.internal.pageSize.getHeight();
+              const margin = 12;
+              const maxW = pageW - margin * 2;
+              const imgH = (height / width) * maxW;
+
+              // Copyright border & footer
+              doc.setDrawColor(148, 163, 184);
+              doc.setLineWidth(0.3);
+              doc.rect(7, 7, pageW - 14, pageH - 14);
+              doc.addImage(canvas.toDataURL('image/png'), 'PNG', margin, 14, maxW, Math.min(imgH, pageH - 36));
+              doc.setFontSize(8.5);
+              doc.setTextColor(100, 116, 139);
+              const dateStr = new Date().toLocaleDateString('vi-VN');
+              doc.text(`Ban ky am ban quyen — Xuat tu AI Music Studio (${dateStr})`, pageW / 2, pageH - 10, { align: 'center' });
+              doc.save('ai-music-studio-ban-quyen.pdf');
+              showToast('Đã tải xuống file PDF Bản Quyền!', 'success');
+            };
+            img.onerror = function () {
+              URL.revokeObjectURL(url);
+              window.print();
+            };
+            img.src = url;
+            return;
+          } catch (_) {
+            // Fall back to print dialog
+          }
+        }
+        showToast('Đang mở hộp thoại in / lưu PDF bản ký âm...', 'info');
+        setTimeout(() => window.print(), 180);
+      }
+
+      // =========================================================
+      // 9. GEMINI API INTEGRATION (STRUCTURED JSON OUTPUT + BYOK)
+      // =========================================================
+      function setBusy(busy, label) {
+        state.isBusy = busy;
+        el.btnCompose.disabled = busy;
+        el.btnGenLyrics.disabled = busy;
+        el.btnCompose.classList.toggle('opacity-60', busy);
+        el.btnComposeText.textContent = busy ? (label || 'Đang xử lý bằng Gemini AI...') : 'Phổ nhạc, Hòa âm & Xuất Suno';
+      }
+
+      async function callGeminiJSON(promptText, responseSchema) {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(state.model)}:generateContent?key=${encodeURIComponent(state.apiKey)}`;
+        const body = {
+          contents: [{ role: 'user', parts: [{ text: promptText }] }],
+          generationConfig: {
+            temperature: 0.75,
+            responseMimeType: 'application/json',
+            responseSchema
+          }
+        };
+
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        });
+
+        if (!res.ok) {
+          const errJson = await res.json().catch(() => ({}));
+          const msg = errJson?.error?.message || `HTTP ${res.status}`;
+          throw new Error(msg);
+        }
+
+        const data = await res.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!rawText) throw new Error('Gemini không trả về nội dung.');
+        return JSON.parse(rawText);
+      }
+
+      async function handleGenerateLyrics() {
+        const idea = el.inputIdea.value.trim();
+        if (!idea) {
+          showToast('Vui lòng nhập ý tưởng bài hát ở mục 1.1 trước.', 'warning');
+          return;
+        }
+
+        if (!state.apiKey) {
+          const sample = SAMPLE_POEMS[state.poemIndex % SAMPLE_POEMS.length];
+          state.poemIndex++;
+          el.inputLyrics.value = sample.lyrics;
+          showToast('Chưa nhập API Key — đã nạp lời mẫu Demo!', 'warning');
+          return;
+        }
+
+        setBusy(true, 'Đang sáng tác lời bài hát...');
+        try {
+          const prompt = `Bạn là nhạc sĩ sáng tác ca khúc Việt Nam chuyên nghiệp.
+Hãy viết lời bài hát hoàn chỉnh (gồm [Verse 1], [Chorus], [Verse 2], [Chorus]) theo yêu cầu:
+- Ý tưởng: ${idea}
+- Thể loại: ${el.selectGenre.value}
+- Làn điệu dân ca (nếu có): ${el.selectFolk.value || 'Không'}
+- Ngôn ngữ: Tiếng Việt giàu hình ảnh, đúng vần điệu, dễ hát.`;
+
+          const schema = {
+            type: 'OBJECT',
+            properties: {
+              title: { type: 'STRING' },
+              lyrics: { type: 'STRING' }
+            },
+            required: ['title', 'lyrics']
+          };
+
+          const result = await callGeminiJSON(prompt, schema);
+          el.inputLyrics.value = result.lyrics;
+          showToast(`Đã sáng tác lời ca khúc "${result.title}"!`, 'success');
+        } catch (err) {
+          showToast('Lỗi Gemini API: ' + err.message, 'error');
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      async function handleComposeSong() {
+        if (state.isBusy) return;
+
+        // If no API key -> load matching Demo track
+        if (!state.apiKey) {
+          const genreVal = el.selectGenre.value.toLowerCase();
+          const folkVal = el.selectFolk.value;
+          let demoKey = 'bolero';
+          if (folkVal || genreVal.includes('dân ca') || genreVal.includes('cổ nhạc')) {
+            demoKey = 'danca';
+          } else if (genreVal.includes('edm') || genreVal.includes('vinahouse') || genreVal.includes('house')) {
+            demoKey = 'vinahouse';
+          }
+          loadDemoTrack(demoKey, true);
+          showToast('Bạn chưa nhập Gemini API Key. Đang tải bản mẫu demo phù hợp!', 'warning');
+          return;
+        }
+
+        setBusy(true, 'Đang phổ nhạc, ký âm ABC & tối ưu Suno...');
+        try {
+          const idea = el.inputIdea.value.trim() || 'Ca khúc trữ tình Việt Nam';
+          const lyrics = el.inputLyrics.value.trim();
+          const genre = el.selectGenre.value;
+          const key = el.selectKey.value === 'auto' ? 'Tự chọn tone phù hợp nhất' : el.selectKey.value;
+          const folk = el.selectFolk.value || 'Không áp dụng làn điệu dân ca';
+          const vocal = el.selectVocal.value === 'auto' ? 'Tự chọn chất giọng phù hợp' : el.selectVocal.value;
+          const regionMap = {
+            standard: 'Chuẩn tiếng Việt phổ thông',
+            mientay: 'Giọng Miền Tây Nam Bộ (Mekong Delta accent, ấm áp ngọt ngào)',
+            miennam: 'Giọng Miền Nam Sài Gòn',
+            mienbac: 'Giọng Miền Bắc',
+            mientrung: 'Giọng Miền Trung & Huế'
+          };
+          const region = regionMap[el.selectRegion.value] || 'Chuẩn tiếng Việt';
+          const instPreset = el.selectInstruments.value;
+          const instruments = instPreset === 'auto'
+            ? 'Tự phối nhạc cụ chuẩn thể loại'
+            : (instPreset === 'custom' ? (el.inputInstruments.value.trim() || 'Tự phối nhạc cụ chuẩn thể loại') : instPreset);
+
+          const prompt = `Bạn là chuyên gia hòa âm phối khí, nhạc lý ABC Notation và kỹ sư Prompt cho Suno AI.
+Hãy sáng tác và phổ nhạc theo cấu hình sau:
+- Ý tưởng: ${idea}
+- Lời/Thơ người dùng cung cấp: ${lyrics || '(Chưa có, hãy tự sáng tác mới)'}
+- Thể loại / Điệu nhạc: ${genre}
+- Làn điệu dân ca / Cổ nhạc: ${folk}
+- Tone chủ đạo: ${key}
+- Chất giọng ca sĩ: ${vocal}
+- Vùng miền: ${region}
+- Nhạc cụ phối khí: ${instruments}
+
+YÊU CẦU ĐẦU RA NGHIÊM NGẶT:
+1. "abc_notation": Chuỗi ABC Notation hợp lệ 100% cho thư viện abcjs, bắt buộc có đủ X:1, T:, C:AI Music Studio, M:, L:1/8, Q:, K:, hợp âm đặt trong ngoặc kép (VD: "Am"), mỗi dòng nhạc có dòng lời w: tương ứng khớp số âm tiết, số phách mỗi ô nhịp chính xác.
+2. "suno_style": Chuỗi tiếng Anh tối ưu cho ô Style of Music của Suno AI (dưới 200 ký tự), ghi rõ thể loại, BPM, nhạc cụ, chất giọng và vùng miền.
+3. "suno_lyrics": Lời bài hát đầy đủ cho Suno AI có gắn metatags ([Intro], [Verse 1], [Chorus], [Outro], chỉ dẫn nhạc cụ & cảm xúc) và đặt hợp âm trong ngoặc đơn (Am), (Dm) ở đầu mỗi câu để bộ lọc có thể ẩn/hiện.`;
+
+          const schema = {
+            type: 'OBJECT',
+            properties: {
+              title: { type: 'STRING' },
+              abc_notation: { type: 'STRING' },
+              suno_style: { type: 'STRING' },
+              suno_lyrics: { type: 'STRING' }
+            },
+            required: ['title', 'abc_notation', 'suno_style', 'suno_lyrics']
+          };
+
+          const result = await callGeminiJSON(prompt, schema);
+          el.abcEditor.value = sanitizeABC(result.abc_notation);
+          el.sunoStyle.value = result.suno_style;
+          state.rawSunoLyrics = result.suno_lyrics;
+          refreshSunoLyricsDisplay();
+          renderSheetAndAudio();
+          showToast(`Đã phổ nhạc thành công ca khúc "${result.title}"!`, 'success');
+        } catch (err) {
+          showToast('Lỗi khi gọi Gemini API: ' + err.message, 'error');
+        } finally {
+          setBusy(false);
+        }
+      }
+
+      // =========================================================
+      // 10. LOAD DEMO TRACK & DRAWER CONTROLS
+      // =========================================================
+      function loadDemoTrack(key, silent = false) {
+        const track = DEMO_TRACKS[key] || DEMO_TRACKS.bolero;
+        el.inputIdea.value = track.idea;
+        el.selectGenre.value = track.genre;
+        el.selectKey.value = track.key;
+        el.selectRegion.value = track.region;
+        el.abcEditor.value = track.abc;
+        el.sunoStyle.value = track.style;
+        state.rawSunoLyrics = track.rawLyricsWithChords;
+        refreshSunoLyricsDisplay();
+        updateTelemetry();
+        renderSheetAndAudio();
+        if (!silent) {
+          showToast(`Đã tải bản mẫu "${track.title}"`, 'success');
+        }
+      }
+
+      function openDrawer() {
+        el.drawerBackdrop.classList.remove('hidden');
+        el.drawer.classList.remove('translate-x-full');
+      }
+
+      function closeDrawer() {
+        el.drawerBackdrop.classList.add('hidden');
+        el.drawer.classList.add('translate-x-full');
+      }
+
+      // =========================================================
+      // 11. EVENT LISTENERS
+      // =========================================================
+      document.getElementById('btn-toggle-keybar').addEventListener('click', () => {
+        el.apiKeyBar.classList.toggle('hidden');
+      });
+
+      document.getElementById('btn-toggle-key-vis').addEventListener('click', () => {
+        el.inputApiKey.type = el.inputApiKey.type === 'password' ? 'text' : 'password';
+      });
+
+      document.getElementById('btn-save-key').addEventListener('click', () => {
+        const val = el.inputApiKey.value.trim();
+        state.apiKey = val;
+        saveKeyToStorage(val);
+        updateKeyStatusUI();
+        showToast(val ? 'Đã lưu Gemini API Key vào trình duyệt!' : 'Đã chuyển sang chế độ Demo (không dùng Key).', 'success');
+      });
+
+      document.getElementById('btn-clear-key').addEventListener('click', () => {
+        state.apiKey = '';
+        el.inputApiKey.value = '';
+        saveKeyToStorage('');
+        updateKeyStatusUI();
+        showToast('Đã xóa API Key khỏi trình duyệt.', 'info');
+      });
+
+      el.selectModel.addEventListener('change', () => {
+        state.model = el.selectModel.value;
+      });
+
+      el.selectKey.addEventListener('change', updateTelemetry);
+
+      function pasteSamplePoem() {
+        const sample = SAMPLE_POEMS[state.poemIndex % SAMPLE_POEMS.length];
+        state.poemIndex++;
+        el.inputIdea.value = sample.idea;
+        el.inputLyrics.value = sample.lyrics;
+        showToast('Đã nạp bài thơ mẫu vào ô lời!', 'info');
+      }
+
+      document.getElementById('btn-header-poem').addEventListener('click', pasteSamplePoem);
+      document.getElementById('btn-paste-poem').addEventListener('click', pasteSamplePoem);
+
+      document.getElementById('btn-clear-lyrics').addEventListener('click', () => {
+        el.inputLyrics.value = '';
+        showToast('Đã xóa ô lời bài hát.', 'info');
+      });
+
+      document.getElementById('btn-folk-to-idea').addEventListener('click', () => {
+        const folk = el.selectFolk.value;
+        if (!folk) {
+          showToast('Hãy chọn một làn điệu dân ca trong danh sách trước.', 'warning');
+          return;
+        }
+        el.inputIdea.value = `Sáng tác ca khúc mang âm hưởng làn điệu "${folk}", giai điệu ngọt ngào sâu lắng đậm chất quê hương`;
+        showToast(`Đã đưa "${folk}" vào ý tưởng!`, 'success');
+      });
+
+      el.btnGenLyrics.addEventListener('click', handleGenerateLyrics);
+      el.btnCompose.addEventListener('click', handleComposeSong);
+
+      // Live ABC Editor Two-Way Binding
+      let abcDebounceTimer = null;
+      el.abcEditor.addEventListener('input', () => {
+        clearTimeout(abcDebounceTimer);
+        abcDebounceTimer = setTimeout(renderSheetAndAudio, 220);
+      });
+
+      document.getElementById('btn-fix-abc').addEventListener('click', () => {
+        el.abcEditor.value = sanitizeABC(el.abcEditor.value);
+        renderSheetAndAudio();
+        showToast('Đã chuẩn hóa mã ABC Notation!', 'success');
+      });
+
+      document.getElementById('btn-copy-abc').addEventListener('click', () => {
+        copyText(el.abcEditor.value, 'mã ABC Notation');
+      });
+
+      document.getElementById('btn-export-png').addEventListener('click', exportSheetToPNG);
+      document.getElementById('btn-export-pdf').addEventListener('click', exportSheetToPDF);
+      el.btnFallbackSynth.addEventListener('click', () => playFallbackSynth(false));
+
+      // Suno Panel Filters & Copy
+      el.chkHideChords.addEventListener('change', refreshSunoLyricsDisplay);
+      el.chkUseDialect.addEventListener('change', refreshSunoLyricsDisplay);
+      el.selectRegion.addEventListener('change', () => {
+        refreshSunoLyricsDisplay();
+        syncRegionToStyle();
+        updateTelemetry();
+        showToast('Đã đồng bộ giọng vùng miền cho Style & Lyrics Suno!', 'info');
+      });
+
+      el.selectInstruments.addEventListener('change', () => {
+        if (el.selectInstruments.value === 'custom') {
+          el.inputInstruments.classList.remove('hidden');
+          el.inputInstruments.focus();
+        } else {
+          el.inputInstruments.classList.add('hidden');
+        }
+      });
+
+      el.btnSynthLoop.addEventListener('click', () => {
+        state.fallbackLoop = !state.fallbackLoop;
+        el.btnSynthLoop.classList.toggle('text-amber-400', state.fallbackLoop);
+        el.btnSynthLoop.classList.toggle('bg-teal-500/15', state.fallbackLoop);
+        el.btnSynthLoop.classList.toggle('border-teal-500/30', state.fallbackLoop);
+        showToast(state.fallbackLoop ? 'Đã bật lặp lại (Loop)' : 'Đã tắt lặp lại', 'info');
+      });
+
+      el.btnSynthRestart.addEventListener('click', () => {
+        playFallbackSynth(true);
+      });
+
+      document.getElementById('btn-drawer-poem').addEventListener('click', () => {
+        pasteSamplePoem();
+        closeDrawer();
+      });
+
+      el.sunoLyrics.addEventListener('input', () => {
+        state.rawSunoLyrics = el.sunoLyrics.value;
+      });
+
+      document.getElementById('btn-copy-style').addEventListener('click', () => {
+        copyText(el.sunoStyle.value, 'Style of Music');
+      });
+
+      document.getElementById('btn-copy-lyrics').addEventListener('click', () => {
+        copyText(el.sunoLyrics.value, 'Lyrics & Metatags');
+      });
+
+      document.getElementById('btn-copy-all-suno').addEventListener('click', () => {
+        const combined = `STYLE OF MUSIC:\n${el.sunoStyle.value.trim()}\n\nLYRICS:\n${el.sunoLyrics.value.trim()}`;
+        copyText(combined, 'toàn bộ dữ liệu Suno AI');
+      });
+
+      // Drawer Controls
+      document.getElementById('btn-toggle-drawer').addEventListener('click', openDrawer);
+      document.getElementById('btn-open-drawer-inline').addEventListener('click', openDrawer);
+      document.getElementById('btn-close-drawer').addEventListener('click', closeDrawer);
+      el.drawerBackdrop.addEventListener('click', closeDrawer);
+
+      document.querySelectorAll('.demo-preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          loadDemoTrack(btn.dataset.demo);
+          closeDrawer();
+        });
+      });
+
+      document.querySelectorAll('.quick-genre-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          el.selectGenre.value = btn.dataset.genre;
+          showToast(`Đã chọn thể loại: ${btn.dataset.genre}`, 'info');
+          closeDrawer();
+        });
+      });
+
+      document.querySelectorAll('.quick-folk-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          el.selectFolk.value = btn.dataset.folk;
+          showToast(`Đã chọn làn điệu: ${btn.dataset.folk}`, 'info');
+          closeDrawer();
+        });
+      });
+
+      // =========================================================
+      // 11.5 YOUTUBE MUSIC SEO HOT ENGINE
+      // =========================================================
+      const seoState = {
+        mode: 'playlist', // 'playlist' | 'single'
+        prefix: 'ALL',    // 'ALL' | 'LK' | 'BXH' | 'TOP' | 'LIÊN KHÚC'
+        selectedTrends: new Set(['TIKTOK HOT TREND 2026']),
+        titles: []
+      };
+
+      const seoEl = {
+        mainGrid: document.getElementById('main-grid'),
+        seoWorkspace: document.getElementById('seo-workspace'),
+        tabBtnStudio: document.getElementById('tab-btn-studio'),
+        tabBtnSeo: document.getElementById('tab-btn-seo'),
+        btnModePlaylist: document.getElementById('btn-seo-mode-playlist'),
+        btnModeSingle: document.getElementById('btn-seo-mode-single'),
+        playlistBox: document.getElementById('seo-playlist-box'),
+        singleBox: document.getElementById('seo-single-box'),
+        tracklist: document.getElementById('seo-tracklist'),
+        trackCount: document.getElementById('seo-track-count'),
+        singleTitle: document.getElementById('seo-single-title'),
+        channelName: document.getElementById('seo-channel-name'),
+        channelUrl: document.getElementById('seo-channel-url'),
+        genre: document.getElementById('seo-genre'),
+        titlesList: document.getElementById('seo-titles-list'),
+        outDesc: document.getElementById('seo-out-desc'),
+        timestampsWrap: document.getElementById('seo-timestamps-wrap'),
+        outTimestamps: document.getElementById('seo-out-timestamps'),
+        totalDuration: document.getElementById('seo-total-duration'),
+        outHashtags: document.getElementById('seo-out-hashtags'),
+        hashtagCount: document.getElementById('seo-hashtag-count'),
+        outTags: document.getElementById('seo-out-tags'),
+        tagChars: document.getElementById('seo-tag-chars'),
+        btnGenAi: document.getElementById('btn-seo-gen-ai'),
+        btnAiText: document.getElementById('btn-seo-ai-text')
+      };
+
+      const SEO_SAMPLE_PLAYLIST = `Mưa Đêm Phố Nhỏ - 04:15
+Chiều Bến Sông Quê - 04:30
+Đêm Sài Gòn Rực Rỡ - 03:50
+Giọt Lệ Đài Trang - 04:20
+Duyên Phận Miền Tây - 04:45`;
+
+      function switchMainTab(tab) {
+        const isSeo = tab === 'seo';
+        seoEl.mainGrid.classList.toggle('hidden', isSeo);
+        seoEl.seoWorkspace.classList.toggle('hidden', !isSeo);
+
+        if (isSeo) {
+          seoEl.tabBtnSeo.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-amber-400 to-orange-500 text-stone-950 shadow-sm transition';
+          seoEl.tabBtnStudio.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-stone-300 hover:text-amber-200 hover:bg-[#221c2e] transition';
+        } else {
+          seoEl.tabBtnStudio.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gradient-to-r from-amber-400 to-orange-500 text-stone-950 shadow-sm transition';
+          seoEl.tabBtnSeo.className = 'inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-stone-300 hover:text-amber-200 hover:bg-[#221c2e] transition';
+        }
+      }
+
+      function removeDiacritics(str) {
+        return (str || '')
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/đ/g, 'd')
+          .replace(/Đ/g, 'D');
+      }
+
+      function toHashtagToken(str) {
+        return removeDiacritics(str).replace(/[^a-zA-Z0-9]/g, '');
+      }
+
+      function parseDurationToSec(str) {
+        if (!str) return 240; // default 04:00
+        const parts = str.trim().split(':').map(n => parseInt(n, 10));
+        if (parts.some(isNaN)) return 240;
+        if (parts.length === 2) return parts[0] * 60 + parts[1];
+        if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+        return 240;
+      }
+
+      function formatTimestamp(totalSec) {
+        const h = Math.floor(totalSec / 3600);
+        const m = Math.floor((totalSec % 3600) / 60);
+        const s = totalSec % 60;
+        const pad = n => (n < 10 ? '0' + n : '' + n);
+        return h > 0 ? `${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+      }
+
+      function parseTracklist() {
+        const raw = seoEl.tracklist.value.trim();
+        if (!raw) return [];
+        return raw.split('\n').map(line => line.trim()).filter(Boolean).map(line => {
+          const clean = line.replace(/^\d+[.)\-]\s*/, '');
+          const m = clean.match(/^(.*?)\s*[-–|]\s*(\d{1,2}:\d{2}(?::\d{2})?)$/);
+          if (m) {
+            return { title: m[1].trim(), sec: parseDurationToSec(m[2]) };
+          }
+          return { title: clean, sec: 240 };
+        });
+      }
+
+      function updateTrackCountUI() {
+        const tracks = parseTracklist();
+        seoEl.trackCount.textContent = `${tracks.length} bài`;
+      }
+
+      function setSeoMode(mode) {
+        seoState.mode = mode;
+        const isPlaylist = mode === 'playlist';
+        seoEl.playlistBox.classList.toggle('hidden', !isPlaylist);
+        seoEl.singleBox.classList.toggle('hidden', isPlaylist);
+        seoEl.timestampsWrap.classList.toggle('hidden', !isPlaylist);
+
+        seoEl.btnModePlaylist.className = isPlaylist
+          ? 'py-1.5 px-3 rounded-lg text-xs font-semibold bg-amber-500 text-stone-950 transition'
+          : 'py-1.5 px-3 rounded-lg text-xs font-semibold text-stone-400 hover:text-amber-200 transition';
+        seoEl.btnModeSingle.className = !isPlaylist
+          ? 'py-1.5 px-3 rounded-lg text-xs font-semibold bg-amber-500 text-stone-950 transition'
+          : 'py-1.5 px-3 rounded-lg text-xs font-semibold text-stone-400 hover:text-amber-200 transition';
+      }
+
+      function renderSeoTitles(items) {
+        seoState.titles = items;
+        seoEl.titlesList.innerHTML = '';
+        if (!items.length) {
+          seoEl.titlesList.innerHTML = '<p class="text-xs text-stone-400 text-center py-6">Chưa có tiêu đề. Hãy nhập tên bài hát hoặc danh sách rồi bấm Tạo SEO.</p>';
+          return;
+        }
+
+        items.forEach((item, idx) => {
+          const upperTitle = (item.title || '').toUpperCase().trim();
+          const len = upperTitle.length;
+          let lenBadgeClass = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+          let lenNote = 'Độ dài vàng';
+          if (len > 95) {
+            lenBadgeClass = 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+            lenNote = 'Hơi dài';
+          } else if (len > 75 || len < 50) {
+            lenBadgeClass = 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+            lenNote = len < 50 ? 'Ngắn gọn' : 'Tốt';
+          }
+
+          const mobilePreview = upperTitle.length > 60 ? upperTitle.slice(0, 60) + '…' : upperTitle;
+
+          const card = document.createElement('div');
+          card.className = 'rounded-xl bg-[#110e17] border border-stone-800 hover:border-amber-500/35 p-3 space-y-2 transition';
+          card.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">${item.prefix}</span>
+                <span class="text-[11px] font-medium text-stone-400">${item.label}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-mono border ${lenBadgeClass}">${len}/100 • ${lenNote}</span>
+                <button type="button" data-copy-idx="${idx}"
+                  class="seo-copy-title-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/15 hover:bg-amber-500 hover:text-stone-950 text-amber-300 transition">
+                  Copy
+                </button>
+              </div>
+            </div>
+            <div class="text-xs sm:text-sm font-bold text-amber-50 tracking-wide leading-snug select-all">${upperTitle}</div>
+            <div class="text-[11px] text-stone-400 truncate">
+              <span class="text-stone-500">Mobile (60 ký tự):</span> ${mobilePreview}
+            </div>
+          `;
+          seoEl.titlesList.appendChild(card);
+        });
+
+        seoEl.titlesList.querySelectorAll('.seo-copy-title-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = parseInt(btn.dataset.copyIdx, 10);
+            const t = seoState.titles[idx];
+            if (t) copyText((t.title || '').toUpperCase().trim(), `tiêu đề ${t.prefix}`);
+          });
+        });
+      }
+
+      function updateSeoMetaCounters() {
+        const hCount = (seoEl.outHashtags.value.match(/#[^\s#]+/g) || []).length;
+        seoEl.hashtagCount.textContent = `${hCount} thẻ`;
+        const tLen = seoEl.outTags.value.length;
+        seoEl.tagChars.textContent = `${tLen} / 500`;
+        seoEl.tagChars.className = tLen <= 500 ? 'text-emerald-400 font-mono' : 'text-rose-400 font-mono';
+      }
+
+      function generateSeoOffline(silent = false) {
+        const isPlaylist = seoState.mode === 'playlist';
+        const tracks = isPlaylist ? parseTracklist() : [];
+        const singleName = seoEl.singleTitle.value.trim();
+
+        const refSongs = isPlaylist
+          ? tracks.map(t => t.title)
+          : (singleName ? [singleName] : ['Mưa Đêm Phố Nhỏ']);
+
+        if (isPlaylist && !refSongs.length) {
+          showToast('Vui lòng nhập ít nhất 1 bài hát vào danh sách!', 'warning');
+          return;
+        }
+
+        const genre = (seoEl.genre.value.trim() || 'NHẠC VIỆT REMIX').toUpperCase();
+        const channel = seoEl.channelName.value.trim();
+        const channelUrl = seoEl.channelUrl.value.trim();
+        const trendsArr = Array.from(seoState.selectedTrends);
+        const mainTrend = trendsArr[0] || 'HOT TREND 2026';
+        const secondTrend = trendsArr[1] || 'NGHE LÀ NGHIỆN';
+        const song1 = (refSongs[0] || 'CA KHÚC HOT').toUpperCase();
+        const song2 = (refSongs[1] || '').toUpperCase();
+        const songPair = song2 ? `${song1}, ${song2}` : song1;
+        const countLabel = isPlaylist ? Math.max(tracks.length, 10) : 10;
+        const chanSuffix = channel ? ` | ${channel.toUpperCase()}` : '';
+
+        const allGenerated = [
+          {
+            prefix: 'LK',
+            label: 'Liên Khúc Bắt Tai • Tham chiếu bài chính',
+            title: `LK ${genre}: ${songPair} | ${mainTrend}${chanSuffix}`
+          },
+          {
+            prefix: 'BXH',
+            label: 'Bảng Xếp Hạng Triệu View • Kéo Đề Xuất',
+            title: `BXH ${genre} 2026: ${song1} & NHỮNG BÀI HÁT ${secondTrend}${chanSuffix}`
+          },
+          {
+            prefix: 'TOP',
+            label: 'Top List Chuẩn Tìm Kiếm YouTube Search',
+            title: `TOP ${countLabel} BÀI ${genre} HAY NHẤT: ${songPair} | ${mainTrend}`
+          },
+          {
+            prefix: 'LIÊN KHÚC',
+            label: 'Liên Khúc Đầy Đủ • Tối ưu SEO Ngách',
+            title: `LIÊN KHÚC ${genre} CỰC HAY - ${songPair} (${mainTrend})${chanSuffix}`
+          },
+          {
+            prefix: 'LK',
+            label: 'Biến thể LK Ngắn Gọn (Độ dài vàng Mobile)',
+            title: `LK ${songPair} - ${genre} ${secondTrend}`
+          },
+          {
+            prefix: 'BXH',
+            label: 'Biến thể BXH TikTok Viral',
+            title: `BXH NHẠC ${genre} GÂY NGHIỆN: ${song1} | ${mainTrend}`
+          }
+        ];
+
+        const filteredTitles = seoState.prefix === 'ALL'
+          ? allGenerated
+          : allGenerated.filter(item => item.prefix === seoState.prefix);
+
+        renderSeoTitles(filteredTitles);
+
+        // Timestamps
+        let tsLines = [];
+        let accSec = 0;
+        if (isPlaylist) {
+          tracks.forEach(tr => {
+            tsLines.push(`${formatTimestamp(accSec)} ${tr.title}`);
+            accSec += tr.sec;
+          });
+          seoEl.outTimestamps.value = tsLines.join('\n');
+          seoEl.totalDuration.textContent = formatTimestamp(accSec);
+        }
+
+        // Description
+        const leadTitle = (filteredTitles[0] ? filteredTitles[0].title : allGenerated[0].title).toUpperCase();
+        const descParts = [
+          `🔥 ${leadTitle}`,
+          '',
+          `🎧 Thưởng thức tuyển tập ${seoEl.genre.value.trim() || 'âm nhạc chọn lọc'} nổi bật với ${refSongs.slice(0, 3).join(', ')}${refSongs.length > 3 ? ' và nhiều ca khúc hay nhất 2026' : ''}.`,
+          '👉 Đừng quên nhấn ĐĂNG KÝ (Subscribe) và bật chuông thông báo để không bỏ lỡ những bản nhạc mới nhất!'
+        ];
+        if (channelUrl) {
+          descParts.push('', `📌 Theo dõi kênh ${channel || 'chính thức'}: ${channelUrl}`);
+        }
+        if (isPlaylist && tsLines.length) {
+          descParts.push('', '⏱️ DANH SÁCH BÀI HÁT (TIMESTAMPS):', ...tsLines);
+        }
+        seoEl.outDesc.value = descParts.join('\n');
+
+        // Hashtags
+        const rawTags = [
+          'NhacHay2026', 'TopTrending', 'YouTubeMusic', 'LienKhuc', 'BXHNhac',
+          toHashtagToken(seoEl.genre.value || 'NhacViet'),
+          ...refSongs.slice(0, 5).map(s => toHashtagToken(s)),
+          ...trendsArr.map(t => toHashtagToken(t)),
+          channel ? toHashtagToken(channel) : ''
+        ].filter(Boolean);
+        const uniqueHashtags = Array.from(new Set(rawTags)).map(t => '#' + t);
+        seoEl.outHashtags.value = uniqueHashtags.join(' ');
+
+        // YouTube Tags (capped <= 480 chars)
+        const tagCandidates = [
+          `lk ${seoEl.genre.value.trim().toLowerCase()}`,
+          `bxh ${seoEl.genre.value.trim().toLowerCase()} 2026`,
+          `top ${seoEl.genre.value.trim().toLowerCase()} hay nhat`,
+          `lien khuc ${seoEl.genre.value.trim().toLowerCase()}`,
+          ...refSongs.map(s => s.toLowerCase()),
+          ...refSongs.map(s => removeDiacritics(s).toLowerCase()),
+          ...trendsArr.map(t => t.toLowerCase()),
+          'nhac hot tiktok 2026',
+          'nhac nghe la nghien',
+          'nhac tuyen chon hay nhat',
+          channel ? channel.toLowerCase() : ''
+        ].filter(Boolean);
+
+        const uniqueTags = Array.from(new Set(tagCandidates));
+        let tagStr = '';
+        for (const tg of uniqueTags) {
+          const next = tagStr ? `${tagStr}, ${tg}` : tg;
+          if (next.length > 480) break;
+          tagStr = next;
+        }
+        seoEl.outTags.value = tagStr;
+        updateSeoMetaCounters();
+
+        if (!silent) {
+          showToast('Đã tạo trọn bộ Tiêu đề CHỮ HOA, Mô tả, Hashtag & Thẻ Tag!', 'success');
+        }
+      }
+
+      async function generateSeoWithGemini() {
+        if (!state.apiKey) {
+          generateSeoOffline(true);
+          showToast('Chưa nhập Gemini API Key — đã tạo trọn bộ bằng chế độ Chuẩn SEO Offline!', 'warning');
+          return;
+        }
+
+        const isPlaylist = seoState.mode === 'playlist';
+        const tracks = isPlaylist ? parseTracklist() : [];
+        const refSongs = isPlaylist ? tracks.map(t => t.title) : [seoEl.singleTitle.value.trim()].filter(Boolean);
+        if (!refSongs.length) {
+          showToast('Vui lòng nhập tên bài hát hoặc danh sách bài hát trước.', 'warning');
+          return;
+        }
+
+        seoEl.btnGenAi.disabled = true;
+        seoEl.btnAiText.textContent = 'Đang phân tích SEO AI...';
+        try {
+          const prefixRule = seoState.prefix === 'ALL'
+            ? 'Tạo đúng 6 tiêu đề bắt đầu bằng các tiền tố: LK, BXH, TOP, LIÊN KHÚC (mỗi loại ít nhất 1 tiêu đề).'
+            : `Tạo 5 biến thể tiêu đề ĐỀU PHẢI bắt đầu chính xác bằng tiền tố "${seoState.prefix}".`;
+
+          const prompt = `Bạn là chuyên gia SEO YouTube Âm Nhạc Việt Nam 2026.
+Hãy tạo bộ SEO YouTube bùng nổ dựa trên dữ liệu sau:
+- Chế độ: ${isPlaylist ? 'Playlist / Liên Khúc nhiều bài' : 'Bài lẻ (Single Track)'}
+- Danh sách / Tên bài tham chiếu: ${refSongs.join(' | ')}
+- Thể loại: ${seoEl.genre.value.trim() || 'Nhạc Việt'}
+- Tên kênh / Producer: ${seoEl.channelName.value.trim() || '(Không có)'}
+- Link kênh: ${seoEl.channelUrl.value.trim() || '(Không có)'}
+- Hậu tố Trend ưu tiên: ${Array.from(seoState.selectedTrends).join(', ') || 'TIKTOK HOT TREND 2026'}
+
+YÊU CẦU BẮT BUỘC:
+1. ${prefixRule}
+2. TẤT CẢ tiêu đề trong mảng "titles" PHẢI VIẾT CHỮ IN HOA 100%, tự động lấy tên bài hát người dùng nhập làm từ khóa trung tâm, tối ưu 60-85 ký tự.
+3. "description": Mô tả YouTube chuẩn SEO hấp dẫn tiếng Việt (chèn tự nhiên tên bài hát và lời kêu gọi đăng ký).
+4. "hashtags": Chuỗi 12-18 hashtag viết liền bắt đầu bằng dấu # phân cách bởi khoảng trắng.
+5. "tags": Chuỗi từ khóa thẻ YouTube phân cách bởi dấu phẩy (gồm cả có dấu và không dấu, tổng độ dài dưới 470 ký tự).`;
+
+          const schema = {
+            type: 'OBJECT',
+            properties: {
+              titles: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    prefix: { type: 'STRING' },
+                    label: { type: 'STRING' },
+                    title: { type: 'STRING' }
+                  },
+                  required: ['prefix', 'label', 'title']
+                }
+              },
+              description: { type: 'STRING' },
+              hashtags: { type: 'STRING' },
+              tags: { type: 'STRING' }
+            },
+            required: ['titles', 'description', 'hashtags', 'tags']
+          };
+
+          const result = await callGeminiJSON(prompt, schema);
+          renderSeoTitles(result.titles || []);
+
+          // Append timestamps & channel link into description if playlist
+          let descText = result.description || '';
+          if (seoEl.channelUrl.value.trim() && !descText.includes(seoEl.channelUrl.value.trim())) {
+            descText += `\n\n📌 Kênh chính thức: ${seoEl.channelUrl.value.trim()}`;
+          }
+          if (isPlaylist && tracks.length) {
+            let acc = 0;
+            const tsLines = tracks.map(tr => {
+              const line = `${formatTimestamp(acc)} ${tr.title}`;
+              acc += tr.sec;
+              return line;
+            });
+            seoEl.outTimestamps.value = tsLines.join('\n');
+            seoEl.totalDuration.textContent = formatTimestamp(acc);
+            descText += `\n\n⏱️ TIMESTAMPS:\n${tsLines.join('\n')}`;
+          }
+
+          seoEl.outDesc.value = descText;
+          seoEl.outHashtags.value = result.hashtags || '';
+          seoEl.outTags.value = (result.tags || '').slice(0, 495);
+          updateSeoMetaCounters();
+          showToast('Gemini AI đã tạo xong trọn bộ SEO YouTube Hot!', 'success');
+        } catch (err) {
+          showToast('Lỗi Gemini SEO: ' + err.message, 'error');
+        } finally {
+          seoEl.btnGenAi.disabled = false;
+          seoEl.btnAiText.textContent = 'Tạo SEO Hot (Gemini AI)';
+        }
+      }
+
+      // Wire up Tab & SEO Event Listeners
+      seoEl.tabBtnStudio.addEventListener('click', () => switchMainTab('studio'));
+      seoEl.tabBtnSeo.addEventListener('click', () => switchMainTab('seo'));
+
+      seoEl.btnModePlaylist.addEventListener('click', () => setSeoMode('playlist'));
+      seoEl.btnModeSingle.addEventListener('click', () => setSeoMode('single'));
+
+      seoEl.tracklist.addEventListener('input', updateTrackCountUI);
+      seoEl.outHashtags.addEventListener('input', updateSeoMetaCounters);
+      seoEl.outTags.addEventListener('input', updateSeoMetaCounters);
+
+      document.getElementById('btn-seo-sample-list').addEventListener('click', () => {
+        seoEl.tracklist.value = SEO_SAMPLE_PLAYLIST;
+        updateTrackCountUI();
+        generateSeoOffline(true);
+        showToast('Đã nạp danh sách bài hát mẫu và tính Timestamp!', 'info');
+      });
+
+      document.getElementById('btn-seo-clear-list').addEventListener('click', () => {
+        seoEl.tracklist.value = '';
+        updateTrackCountUI();
+      });
+
+      document.getElementById('btn-seo-pull-studio').addEventListener('click', () => {
+        const abcMatch = el.abcEditor.value.match(/^T\s*:\s*(.+)$/m);
+        const titleFromStudio = abcMatch ? abcMatch[1].trim() : 'Mưa Đêm Phố Nhỏ';
+        seoEl.genre.value = el.selectGenre.value.replace(/\s*\([^)]*\)/g, '').trim();
+        if (seoState.mode === 'single') {
+          seoEl.singleTitle.value = titleFromStudio;
+        } else {
+          const cur = seoEl.tracklist.value.trim();
+          seoEl.tracklist.value = cur ? `${titleFromStudio} - 04:15\n${cur}` : `${titleFromStudio} - 04:15`;
+          updateTrackCountUI();
+        }
+        generateSeoOffline(true);
+        showToast(`Đã lấy bài "${titleFromStudio}" từ tab Sáng tác!`, 'success');
+      });
+
+      document.querySelectorAll('.seo-prefix-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          seoState.prefix = btn.dataset.prefix;
+          document.querySelectorAll('.seo-prefix-btn').forEach(b => {
+            const active = b.dataset.prefix === seoState.prefix;
+            b.className = active
+              ? 'seo-prefix-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-stone-950 transition'
+              : 'seo-prefix-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#211b2c] text-stone-200 hover:bg-amber-500/20 border border-stone-700/80 transition';
+          });
+          generateSeoOffline(true);
+        });
+      });
+
+      document.querySelectorAll('.seo-trend-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const trend = btn.dataset.trend;
+          if (seoState.selectedTrends.has(trend)) {
+            seoState.selectedTrends.delete(trend);
+            btn.className = 'seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-amber-500/40 transition';
+          } else {
+            seoState.selectedTrends.add(trend);
+            btn.className = 'seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-amber-500/20 text-amber-200 border border-amber-500/40 transition';
+          }
+          generateSeoOffline(true);
+        });
+      });
+
+      document.getElementById('btn-seo-gen-offline').addEventListener('click', () => generateSeoOffline(false));
+      seoEl.btnGenAi.addEventListener('click', generateSeoWithGemini);
+
+      document.getElementById('btn-seo-copy-url').addEventListener('click', () => copyText(seoEl.channelUrl.value, 'Link kênh YouTube'));
+      document.getElementById('btn-seo-copy-desc').addEventListener('click', () => copyText(seoEl.outDesc.value, 'Mô tả Video'));
+      document.getElementById('btn-seo-copy-timestamps').addEventListener('click', () => copyText(seoEl.outTimestamps.value, 'Timestamps'));
+      document.getElementById('btn-seo-copy-hashtags').addEventListener('click', () => copyText(seoEl.outHashtags.value, 'Hashtag'));
+      document.getElementById('btn-seo-copy-tags').addEventListener('click', () => copyText(seoEl.outTags.value, 'Thẻ Tag YouTube'));
+
+      document.getElementById('btn-seo-copy-all').addEventListener('click', () => {
+        const topTitle = seoState.titles[0] ? seoState.titles[0].title.toUpperCase() : '';
+        const combined = `TIÊU ĐỀ CHÍNH:\n${topTitle}\n\nMÔ TẢ:\n${seoEl.outDesc.value}\n\nHASHTAG:\n${seoEl.outHashtags.value}\n\nTHẺ TAG:\n${seoEl.outTags.value}`;
+        copyText(combined, 'trọn bộ SEO YouTube');
+      });
+
+      // =========================================================
+      // 12. INITIALIZATION
+      // =========================================================
+      window.addEventListener('DOMContentLoaded', () => {
+        if (window.lucide) window.lucide.createIcons();
+        const savedKey = loadKeyFromStorage();
+        if (savedKey) {
+          state.apiKey = savedKey;
+          el.inputApiKey.value = savedKey;
+        }
+        updateKeyStatusUI();
+        loadDemoTrack('bolero', true);
+        seoEl.tracklist.value = SEO_SAMPLE_PLAYLIST;
+        seoEl.singleTitle.value = 'Mưa Đêm Phố Nhỏ (Bolero Remix)';
+        updateTrackCountUI();
+        generateSeoOffline(true);
+      });
+    })();
+  </script>
+</body>
+</html>
