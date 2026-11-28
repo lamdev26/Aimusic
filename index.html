@@ -669,10 +669,16 @@
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
             <label for="suno-lyrics" class="text-xs font-semibold text-amber-300 uppercase tracking-wider">Lyrics &amp; Metatags</label>
-            <button id="btn-copy-lyrics" type="button"
-              class="px-2 py-0.5 rounded text-[11px] font-medium bg-[#231d2f] hover:bg-[#302840] text-stone-200 border border-stone-700/80 transition">
-              Copy Lyrics
-            </button>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-copy-pure-lyrics" type="button" title="Sao chép chỉ phần lời hát, tự động bỏ toàn bộ thẻ [Metatags]"
+                class="px-2 py-0.5 rounded text-[11px] font-medium bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition">
+                Copy Chỉ Lời
+              </button>
+              <button id="btn-copy-lyrics" type="button"
+                class="px-2 py-0.5 rounded text-[11px] font-medium bg-[#231d2f] hover:bg-[#302840] text-stone-200 border border-stone-700/80 transition">
+                Copy Lyrics
+              </button>
+            </div>
           </div>
           <textarea id="suno-lyrics" rows="11"
             class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-xl p-3 font-mono text-xs text-stone-200 leading-relaxed outline-none resize-y"></textarea>
@@ -1363,12 +1369,27 @@ w: Sài Gòn rực rỡ | trong từng nhịp tim | cháy hết tuổi trẻ | n
       // 5. SUNO LYRICS FILTER (HIDE CHORDS + DIALECT PHONETICS)
       // =========================================================
       function sanitizeSunoText(text) {
-        return (text || '')
+        let out = (text || '')
+          .replace(/\r\n?/g, '\n')
           .replace(/[\u{1F300}-\u{1FAFF}]/gu, '')
-          .replace(/^\s*(Lời bài hát|Lyrics|Ghi chú|Note)\s*:\s*/gim, '')
-          .replace(/[ \t]+/g, ' ')
+          .replace(/^\s*(Lời bài hát|Lyrics|Ghi chú|Note)\s*:\s*/gim, '');
+
+        // 1. Force blank line before every [Metatag] and newline right after ]
+        out = out.replace(/\s*\[([^\]]+)\]\s*/g, '\n\n[$1]\n');
+
+        // 2. Split glued lyric lines where punctuation (., !, ?, ..., or comma) is directly followed by an uppercase letter (no space)
+        // Example: "giăng giăng phố nhỏ,Dòng sông" or "trôi mãi về đâu.Làn gió" or "rơi hoài...Nhớ em"
+        out = out.replace(/(\.\.\.|[.,!?…])(?=\p{Lu})/gu, '$1\n');
+
+        // 3. Clean spaces on each line & collapse excessive blank lines
+        out = out
+          .split('\n')
+          .map(line => line.replace(/[ \t]+/g, ' ').trim())
+          .join('\n')
           .replace(/\n{3,}/g, '\n\n')
           .trim();
+
+        return out;
       }
 
       function updateInlineSunoQuality(text) {
@@ -2009,7 +2030,7 @@ QUY TẮC CHẤT LƯỢNG & CẤU TRÚC METATAGS SUNO CHUẨN MẪU (TRÁNH DƯ 
    - [Bridge: <raw tender vocal, soft breakdown>]
    - [Chorus: <maximum vocal climax, powerful belting, sweeping strings/full energy>]
    - [Outro: <soft breathy vocal, fading instruments>, STRICTLY NO RANDOM VOCALS]
-3. Sạch tuyệt đối: KHÔNG chèn emoji, KHÔNG dùng chữ số trong lời hát (viết bằng chữ), KHÔNG viết lời giải thích ngoài lề.`;
+3. Sạch tuyệt đối & XUỐNG DÒNG RÕ RÀNG: BẮT BUỘC dùng ký tự xuống dòng (\n) sau mỗi thẻ [...] và sau MỖI CÂU HÁT (tuyệt đối không viết dính liền nhiều câu trên 1 dòng), để 1 dòng trống (\n\n) giữa các đoạn. KHÔNG chèn emoji, KHÔNG dùng chữ số trong lời hát, KHÔNG viết lời giải thích ngoài lề.`;
 
           const schema = {
             type: 'OBJECT',
@@ -2022,7 +2043,7 @@ QUY TẮC CHẤT LƯỢNG & CẤU TRÚC METATAGS SUNO CHUẨN MẪU (TRÁNH DƯ 
 
           const result = await callGeminiJSON(prompt, schema);
           if (result.title && !el.inputSongTitle.value.trim()) el.inputSongTitle.value = result.title;
-          el.inputLyrics.value = result.lyrics;
+          el.inputLyrics.value = sanitizeSunoText(result.lyrics);
           showToast(`Đã sáng tác lời ca khúc "${result.title}"!`, 'success');
         } catch (err) {
           showToast('Lỗi Gemini API: ' + err.message, 'error');
@@ -2096,7 +2117,7 @@ YÊU CẦU CHUYÊN SÂU NGHIÊM NGẶT (CHUẨN NGAY 1 LẦN TẠO, KHÔNG RÁC)
    [Bridge: <raw tender vocal, soft breakdown>]
    [Chorus: <maximum vocal climax, powerful belting, full energy>]
    [Outro: <soft breathy vocal, fading instruments>, STRICTLY NO RANDOM VOCALS]
-   (Đặt hợp âm trong ngoặc đơn (Am), (Dm) ở đầu câu nếu cần để bộ lọc ẩn hợp âm xử lý, tuyệt đối không viết 2 thẻ ngoặc vuông chồng lên nhau).
+   (BẮT BUỘC xuống dòng \n sau mỗi thẻ [...] và sau MỖI CÂU HÁT, chèn dòng trống \n\n trước mỗi đoạn mới để người dùng dễ xóa/tách từng dòng; tuyệt đối không viết dính liền nhiều câu thành 1 dòng hay viết 2 thẻ ngoặc vuông chồng nhau).
 2. "abc_notation": Chuỗi ABC Notation hợp lệ 100% cho abcjs, đủ header X:1, T:, C:AI Music Studio, M:, L:1/8, Q:, K:, hợp âm trong ngoặc kép (VD: "Am"), tổng số phách từng ô nhịp chuẩn xác và dòng lời w: khớp sát lời chính ở trên.
 3. "suno_style": Chuỗi tiếng Anh cô đọng dưới 200 ký tự cho ô Style of Music của Suno AI, ghi rõ thể loại, BPM, nhạc cụ, chất giọng và vùng miền.`;
 
@@ -2295,6 +2316,16 @@ YÊU CẦU CHUYÊN SÂU NGHIÊM NGẶT (CHUẨN NGAY 1 LẦN TẠO, KHÔNG RÁC)
 
       document.getElementById('btn-copy-style').addEventListener('click', () => {
         copyText(el.sunoStyle.value, 'Style of Music');
+      });
+
+      document.getElementById('btn-copy-pure-lyrics').addEventListener('click', () => {
+        const pure = el.sunoLyrics.value
+          .split('\n')
+          .filter(line => !/^\s*\[.*\]\s*$/.test(line))
+          .join('\n')
+          .replace(/\n{3,}/g, '\n\n')
+          .trim();
+        copyText(pure, 'chỉ phần lời hát (đã bỏ Metatags)');
       });
 
       document.getElementById('btn-copy-lyrics').addEventListener('click', () => {
