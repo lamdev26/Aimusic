@@ -788,15 +788,23 @@
               <label for="seo-channel-url" class="text-xs font-medium text-stone-300">Link Kênh YouTube (tự gắn vào Mô tả)</label>
               <button id="btn-seo-copy-url" type="button" class="text-[11px] text-amber-400 hover:text-amber-300">Copy link</button>
             </div>
-            <input id="seo-channel-url" type="url" placeholder="https://www.youtube.com/@TenKenhCuaBan"
+            <input id="seo-channel-url" type="url" placeholder="Nhập tên kênh, @handle hoặc link (VD: @LamSKN hoặc youtube.com/@...)"
               class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-lg px-3 py-2 text-xs text-amber-50 placeholder-stone-500 outline-none" />
           </div>
         </div>
 
-        <!-- Click-worthy Trend Suffix Chips -->
+        <!-- Click-worthy Trend Suffix Chips (30 presets) -->
         <div class="space-y-1.5">
-          <label class="text-xs font-medium text-stone-300">Hậu tố hút click &amp; Từ khóa Trend (Bấm để chọn/bỏ)</label>
-          <div class="flex flex-wrap gap-1.5" id="seo-trend-chips">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-xs font-medium text-stone-300">
+              Hậu tố hút click &amp; Từ khóa Trend — 30 mẫu (<span id="seo-trend-count" class="text-amber-400 font-semibold">1 đang chọn</span>)
+            </label>
+            <button id="btn-seo-clear-trends" type="button"
+              class="text-[11px] text-stone-400 hover:text-amber-300 transition">
+              Bỏ chọn hết
+            </button>
+          </div>
+          <div class="flex flex-wrap gap-1.5 max-h-44 overflow-y-auto p-2 rounded-xl bg-[#110e17] border border-stone-800/90" id="seo-trend-chips">
             <button type="button" data-trend="TIKTOK HOT TREND 2026" class="seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-amber-500/20 text-amber-200 border border-amber-500/40 transition">🔥 TikTok Hot Trend 2026</button>
             <button type="button" data-trend="NHẠC TRẺ REMIX QUẨY CỰC SUNG" class="seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-amber-500/40 transition">⚡ Nhạc Trẻ Remix Quẩy Cực Sung</button>
             <button type="button" data-trend="BASS CỰC CĂNG" class="seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-amber-500/40 transition">🔊 Bass Cực Căng</button>
@@ -805,6 +813,28 @@
             <button type="button" data-trend="NHẠC GÂY NGHIỆN" class="seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-amber-500/40 transition">🌟 Nhạc Gây Nghiện</button>
             <button type="button" data-trend="OFFICIAL AUDIO" class="seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-amber-500/40 transition">💎 Official Audio</button>
             <button type="button" data-trend="LYRIC VIDEO" class="seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-amber-500/40 transition">📝 Lyric Video</button>
+            <button type="button" data-trend="TRIỆU VIEW TIKTOK" class="seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-amber-500/40 transition">🚀 Triệu View TikTok</button>
+            <button type="button" data-trend="NGHE LÀ NGHIỆN" class="seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-amber-500/40 transition">🎯 Nghe Là Nghiện</button>
+            <button type="button" data-trend="VINAHOUSE QUẨY NÁT SÀN" class="seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-amber-500/40 transition">🪩 Vinahouse Quẩy Nát Sàn</button>
+            <button type="button" data-trend="NHẠC BÃI BAY CỰC PHIÊU" class="seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-amber-500/40 transition">🛸 Nhạc Bãi Bay Cực Phiêu</button>
+            <button type="button" data-trend="NONSTOP DJ SET 2026" class="seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-amber-500/40 transition">🎛️ Nonstop DJ Set 2026</button>
+            <button type="button" data-trend="REMIX CỰC CHÁY" class="seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-amber-500/40 transition">💥 Remix Cực Cháy</button>
+            <button type="button" data-trend="BOLERO NGHE LÀ KHÓC" class="seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-amber-500/40 transition">🥀 Bolero Nghe Là Khóc</button>
+            <button type="button" data-trend="NHẠC VÀNG XƯA BẤT HỦ" class="seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-amber-500/40 transition">📻 Nhạc Vàng Xưa Bất Hủ</button>
+            <button type="button" data-trend="DÂN CA MIỀN TÂY NGỌT NGÀO" class="seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-amber-500/40 transition">🌾 Dân Ca Miền Tây Ngọt Ngào</button>
+            <button type="button" data-trend="BOLERO REMIX SÔI ĐỘNG" class="seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-amber-500/40 transition">🎸 Bolero Remix Sôi Động</button>
+            <button type="button" data-trend="BALLAD BUỒN THẤU TIM" class="seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-amber-500/40 transition">💔 Ballad Buồn Thấu Tim</button>
+            <button type="button" data-trend="NHẠC CHILL ĐÊM KHUYA" class="seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-amber-500/40 transition">🌙 Nhạc Chill Đêm Khuya</button>
+            <button type="button" data-trend="LOFI CHILL THƯ GIÃN" class="seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-amber-500/40 transition">☕ Lofi Chill Thư Giãn</button>
+            <button type="button" data-trend="NHẠC LÁI XE ĐƯỜNG DÀI" class="seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-amber-500/40 transition">🚗 Nhạc Lái Xe Đường Dài</button>
+            <button type="button" data-trend="NHẠC QUÁN CAFE SANG TRỌNG" class="seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-amber-500/40 transition">🥂 Nhạc Quán Cafe Sang Trọng</button>
+            <button type="button" data-trend="CỔ PHONG HOA LỜI VIỆT" class="seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-amber-500/40 transition">🏮 Cổ Phong Hoa Lời Việt</button>
+            <button type="button" data-trend="NHẠC HOA LỜI VIỆT CỰC ĐỈNH" class="seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-amber-500/40 transition">🐉 Nhạc Hoa Lời Việt Cực Đỉnh</button>
+            <button type="button" data-trend="BẢN FULL KHÔNG QUẢNG CÁO" class="seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-amber-500/40 transition">🔇 Bản Full Không Quảng Cáo</button>
+            <button type="button" data-trend="ÂM THANH LOSSLESS 8D" class="seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-amber-500/40 transition">🎼 Âm Thanh Lossless 8D</button>
+            <button type="button" data-trend="SUPER BASS CĂNG ĐÉT" class="seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-amber-500/40 transition">📢 Super Bass Căng Đét</button>
+            <button type="button" data-trend="TOP THỊNH HÀNH YOUTUBE" class="seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-amber-500/40 transition">🏆 Top Thịnh Hành YouTube</button>
+            <button type="button" data-trend="HAY NHẤT MỌI THỜI ĐẠI" class="seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-amber-500/40 transition">👑 Hay Nhất Mọi Thời Đại</button>
           </div>
         </div>
 
@@ -2451,6 +2481,62 @@ Duyên Phận Miền Tây - 04:45`;
         return removeDiacritics(str).replace(/[^a-zA-Z0-9]/g, '');
       }
 
+      function normalizeYoutubeUrl(raw) {
+        const val = (raw || '').trim();
+        if (!val) return '';
+        if (/^https?:\/\//i.test(val)) return val;
+        if (/^(www\.)?(youtube\.com|youtu\.be)\//i.test(val)) return 'https://' + val.replace(/^www\./i, 'www.');
+        if (val.startsWith('@')) {
+          const cleanHandle = removeDiacritics(val.slice(1)).replace(/[^a-zA-Z0-9._-]/g, '');
+          return cleanHandle ? `https://www.youtube.com/@${cleanHandle}` : '';
+        }
+        const slug = removeDiacritics(val).replace(/[^a-zA-Z0-9._-]/g, '');
+        return slug ? `https://www.youtube.com/@${slug}` : '';
+      }
+
+      function buildSubscribeUrl(channelUrl) {
+        if (!channelUrl) return '';
+        if (channelUrl.includes('sub_confirmation=1')) return channelUrl;
+        return channelUrl + (channelUrl.includes('?') ? '&' : '?') + 'sub_confirmation=1';
+      }
+
+      function buildChannelCtaBlock() {
+        const channelName = seoEl.channelName.value.trim();
+        const normalizedUrl = normalizeYoutubeUrl(seoEl.channelUrl.value);
+        const subUrl = buildSubscribeUrl(normalizedUrl);
+        const lines = [
+          '━━━━━━━━━━━━━━━━━━━━━━',
+          '❤️ Nếu bạn yêu thích video này, hãy ủng hộ kênh bằng cách:',
+          '👍 Bấm LIKE video để tiếp thêm động lực ra nhạc mới!',
+          '🔔 Bấm ĐĂNG KÝ KÊNH (SUBSCRIBE) và bật chuông thông báo để không bỏ lỡ ca khúc mới nhất!',
+          '↗️ CHIA SẺ (SHARE) cho bạn bè và người thân cùng thưởng thức nhé!'
+        ];
+        if (normalizedUrl) {
+          lines.push(`📺 Kênh YouTube${channelName ? ' ' + channelName : ''}: ${normalizedUrl}`);
+          lines.push(`👉 Đăng ký kênh nhanh tại đây: ${subUrl}`);
+        }
+        lines.push('━━━━━━━━━━━━━━━━━━━━━━');
+        return lines.join('\n');
+      }
+
+      function syncChannelLinkToDescription() {
+        const ctaBlock = buildChannelCtaBlock();
+        const cur = seoEl.outDesc.value;
+        const blockRegex = /━━━━━━━━━━━━━━━━━━━━━━[\s\S]*?━━━━━━━━━━━━━━━━━━━━━━/;
+        if (blockRegex.test(cur)) {
+          seoEl.outDesc.value = cur.replace(blockRegex, ctaBlock);
+        } else if (cur.trim()) {
+          // Insert CTA block right before TIMESTAMPS if present, else append at bottom
+          if (cur.includes('⏱️')) {
+            seoEl.outDesc.value = cur.replace(/\n*⏱️/, `\n\n${ctaBlock}\n\n⏱️`);
+          } else {
+            seoEl.outDesc.value = cur.trimEnd() + '\n\n' + ctaBlock;
+          }
+        } else if (seoEl.channelUrl.value.trim() || seoEl.channelName.value.trim()) {
+          seoEl.outDesc.value = ctaBlock;
+        }
+      }
+
       function parseDurationToSec(str) {
         if (!str) return 240; // default 04:00
         const parts = str.trim().split(':').map(n => parseInt(n, 10));
@@ -2642,17 +2728,15 @@ Duyên Phận Miền Tây - 04:45`;
           seoEl.totalDuration.textContent = formatTimestamp(accSec);
         }
 
-        // Description
+        // Description with Like / Subscribe / Share CTA + Auto-generated Channel Link
         const leadTitle = (filteredTitles[0] ? filteredTitles[0].title : allGenerated[0].title).toUpperCase();
         const descParts = [
           `🔥 ${leadTitle}`,
           '',
           `🎧 Thưởng thức tuyển tập ${seoEl.genre.value.trim() || 'âm nhạc chọn lọc'} nổi bật với ${refSongs.slice(0, 3).join(', ')}${refSongs.length > 3 ? ' và nhiều ca khúc hay nhất 2026' : ''}.`,
-          '👉 Đừng quên nhấn ĐĂNG KÝ (Subscribe) và bật chuông thông báo để không bỏ lỡ những bản nhạc mới nhất!'
+          '',
+          buildChannelCtaBlock()
         ];
-        if (channelUrl) {
-          descParts.push('', `📌 Theo dõi kênh ${channel || 'chính thức'}: ${channelUrl}`);
-        }
         if (isPlaylist && tsLines.length) {
           descParts.push('', '⏱️ DANH SÁCH BÀI HÁT (TIMESTAMPS):', ...tsLines);
         }
@@ -2762,11 +2846,9 @@ YÊU CẦU BẮT BUỘC:
           const result = await callGeminiJSON(prompt, schema);
           renderSeoTitles(result.titles || []);
 
-          // Append timestamps & channel link into description if playlist
-          let descText = result.description || '';
-          if (seoEl.channelUrl.value.trim() && !descText.includes(seoEl.channelUrl.value.trim())) {
-            descText += `\n\n📌 Kênh chính thức: ${seoEl.channelUrl.value.trim()}`;
-          }
+          // Append Like/Sub/Share CTA + Auto-generated Channel Link & Timestamps into description
+          let descText = (result.description || '').trim();
+          descText += `\n\n${buildChannelCtaBlock()}`;
           if (isPlaylist && tracks.length) {
             let acc = 0;
             const tsLines = tracks.map(tr => {
@@ -2776,7 +2858,7 @@ YÊU CẦU BẮT BUỘC:
             });
             seoEl.outTimestamps.value = tsLines.join('\n');
             seoEl.totalDuration.textContent = formatTimestamp(acc);
-            descText += `\n\n⏱️ TIMESTAMPS:\n${tsLines.join('\n')}`;
+            descText += `\n\n⏱️ DANH SÁCH BÀI HÁT (TIMESTAMPS):\n${tsLines.join('\n')}`;
           }
 
           seoEl.outDesc.value = descText;
@@ -2843,6 +2925,11 @@ YÊU CẦU BẮT BUỘC:
         });
       });
 
+      function updateTrendCountUI() {
+        const badge = document.getElementById('seo-trend-count');
+        if (badge) badge.textContent = `${seoState.selectedTrends.size} đang chọn`;
+      }
+
       document.querySelectorAll('.seo-trend-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const trend = btn.dataset.trend;
@@ -2853,14 +2940,32 @@ YÊU CẦU BẮT BUỘC:
             seoState.selectedTrends.add(trend);
             btn.className = 'seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-amber-500/20 text-amber-200 border border-amber-500/40 transition';
           }
-          generateSeoOffline(true);
+          updateTrendCountUI();
+          if (seoEl.tracklist.value.trim() || seoEl.singleTitle.value.trim()) {
+            generateSeoOffline(true);
+          }
         });
+      });
+
+      document.getElementById('btn-seo-clear-trends').addEventListener('click', () => {
+        seoState.selectedTrends.clear();
+        document.querySelectorAll('.seo-trend-btn').forEach(btn => {
+          btn.className = 'seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-amber-500/40 transition';
+        });
+        updateTrendCountUI();
+        showToast('Đã bỏ chọn toàn bộ hậu tố Trend.', 'info');
       });
 
       document.getElementById('btn-seo-gen-offline').addEventListener('click', () => generateSeoOffline(false));
       seoEl.btnGenAi.addEventListener('click', generateSeoWithGemini);
 
-      document.getElementById('btn-seo-copy-url').addEventListener('click', () => copyText(seoEl.channelUrl.value, 'Link kênh YouTube'));
+      seoEl.channelUrl.addEventListener('input', syncChannelLinkToDescription);
+      seoEl.channelName.addEventListener('input', syncChannelLinkToDescription);
+
+      document.getElementById('btn-seo-copy-url').addEventListener('click', () => {
+        const normalized = normalizeYoutubeUrl(seoEl.channelUrl.value);
+        copyText(normalized || seoEl.channelUrl.value, 'Link kênh YouTube');
+      });
       document.getElementById('btn-seo-copy-desc').addEventListener('click', () => copyText(seoEl.outDesc.value, 'Mô tả Video'));
       document.getElementById('btn-seo-copy-timestamps').addEventListener('click', () => copyText(seoEl.outTimestamps.value, 'Timestamps'));
       document.getElementById('btn-seo-copy-hashtags').addEventListener('click', () => copyText(seoEl.outHashtags.value, 'Hashtag'));
