@@ -173,6 +173,12 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-reset-workspace" type="button" title="Xóa trắng toàn bộ để tạo dự án mới"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium bg-[#1f1a29] hover:bg-rose-500/20 text-stone-300 hover:text-rose-200 border border-stone-700/80 hover:border-rose-500/40 transition">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">Tạo mới</span>
+        </button>
+
         <button id="btn-header-poem" type="button" title="Nạp bài thơ mẫu để thử phổ nhạc"
           class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-[#1f1a29] hover:bg-[#2a2338] text-amber-100 border border-amber-500/20 transition">
           <i data-lucide="feather" class="w-3.5 h-3.5 text-amber-400"></i>
@@ -313,7 +319,7 @@
           <label for="input-song-title" class="text-xs font-medium text-stone-300">Tiêu đề bài hát (để trống = AI tự đặt)</label>
           <input id="input-song-title" type="text"
             placeholder="Ví dụ: Mưa Đêm Phố Nhỏ..."
-            value="Mưa Đêm Phố Nhỏ"
+            value=""
             class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-xl px-3 py-2 text-xs sm:text-sm font-medium text-amber-50 placeholder-stone-500 outline-none transition" />
         </div>
 
@@ -329,7 +335,7 @@
           </div>
           <textarea id="input-idea" rows="2"
             placeholder="Ví dụ: Đêm mưa nhớ người yêu cũ ở phố nhỏ, tiếng đàn guitar buồn da diết..."
-            class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-xl px-3 py-2 text-xs sm:text-sm text-amber-50 placeholder-stone-500 outline-none resize-y">Đêm mưa nhớ người yêu cũ ở phố nhỏ, tiếng đàn guitar buồn da diết</textarea>
+            class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-xl px-3 py-2 text-xs sm:text-sm text-amber-50 placeholder-stone-500 outline-none resize-y"></textarea>
         </div>
 
         <!-- 1.2 Lyrics / Raw Poem -->
@@ -535,7 +541,7 @@
           </div>
         </div>
 
-        <textarea id="abc-editor" rows="12" spellcheck="false"
+        <textarea id="abc-editor" rows="12" spellcheck="false" placeholder="Mã ký âm ABC sẽ hiển thị tại đây sau khi tạo bài mới (hoặc bạn có thể tự nhập trực tiếp)..."
           class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-xl p-3 font-mono text-xs text-amber-200 leading-relaxed outline-none resize-y"></textarea>
         <p class="text-[11px] text-stone-400">
           Chỉnh sửa trực tiếp hợp âm (trong ngoặc kép <code class="text-amber-300">"Am"</code>), nốt nhạc hoặc lời <code class="text-amber-300">w:</code> — bản ký âm và trình phát bên phải sẽ tự động cập nhật.
@@ -646,7 +652,7 @@
               Copy Style
             </button>
           </div>
-          <textarea id="suno-style" rows="3"
+          <textarea id="suno-style" rows="3" placeholder="Style of Music tiếng Anh tối ưu cho Suno AI sẽ hiển thị tại đây..."
             class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-xl p-3 text-xs sm:text-sm text-orange-200 leading-relaxed outline-none resize-y"></textarea>
         </div>
 
@@ -680,7 +686,7 @@
               </button>
             </div>
           </div>
-          <textarea id="suno-lyrics" rows="11"
+          <textarea id="suno-lyrics" rows="11" placeholder="Lyrics & Metatags chuẩn 11 phần cho Suno AI sẽ hiển thị tại đây..."
             class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-xl p-3 font-mono text-xs text-stone-200 leading-relaxed outline-none resize-y"></textarea>
         </div>
       </section>
@@ -773,7 +779,7 @@
           </div>
           <div class="space-y-1">
             <label for="seo-genre" class="text-xs font-medium text-stone-300">Thể loại nhạc</label>
-            <input id="seo-genre" type="text" value="Bolero Trữ Tình Remix"
+            <input id="seo-genre" type="text" value=""
               placeholder="VD: Vinahouse Remix, Bolero, Pop Ballad..."
               class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-lg px-2.5 py-2 text-xs text-amber-50 placeholder-stone-500 outline-none" />
           </div>
@@ -1236,7 +1242,7 @@ w: Sài Gòn rực rỡ | trong từng nhịp tim | cháy hết tuổi trẻ | n
       const state = {
         apiKey: '',
         model: 'gemini-2.5-flash',
-        rawSunoLyrics: DEMO_TRACKS.bolero.rawLyricsWithChords,
+        rawSunoLyrics: '',
         visualObj: null,
         synthControl: null,
         fallbackPlaying: false,
@@ -1403,6 +1409,11 @@ w: Sài Gòn rực rỡ | trong từng nhịp tim | cháy hết tuổi trẻ | n
         }, 0);
         const avg = lines.length ? (totalSyl / lines.length).toFixed(1) : '0';
         const hasDigits = lines.some(l => /\d/.test(l));
+        if (!text || !text.trim()) {
+          pill.textContent = 'Sẵn sàng tạo mới';
+          pill.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-stone-800 text-stone-400 border border-stone-700';
+          return;
+        }
         if (hasStruct && !hasDigits && lines.length >= 4) {
           pill.textContent = `✓ Chuẩn Suno • TB ${avg} âm/câu`;
           pill.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
@@ -1475,6 +1486,11 @@ w: Sài Gòn rực rỡ | trong từng nhịp tim | cháy hết tuổi trẻ | n
       // 6. ABC LINTER & SANITIZER
       // =========================================================
       function lintABC(abcText) {
+        if (!abcText || !abcText.trim()) {
+          el.abcLintBadge.textContent = 'Trống';
+          el.abcLintBadge.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-stone-800 text-stone-400 border border-stone-700';
+          return true;
+        }
         const lines = abcText.split('\n');
         const hasX = lines.some(l => /^X\s*:/.test(l.trim()));
         const hasT = lines.some(l => /^T\s*:/.test(l.trim()));
@@ -1619,7 +1635,9 @@ w: Sài Gòn rực rỡ | trong từng nhịp tim | cháy hết tuổi trẻ | n
         stopFallbackSynth();
 
         if (!abcText) {
-          el.sheetPaper.innerHTML = '<p class="text-sm text-stone-400 text-center py-8">Chưa có mã ký âm ABC.</p>';
+          el.sheetPaper.innerHTML = '<div class="text-center py-14 px-4 space-y-2"><p class="text-sm font-medium text-stone-600">Trang làm việc trống — sẵn sàng sáng tác mới</p><p class="text-xs text-stone-400">Nhập tiêu đề &amp; ý tưởng ở Bước 1 rồi bấm <strong>Phổ nhạc, Hòa âm &amp; Xuất Suno</strong> để tạo bản ký âm và lời hát hoàn toàn mới.</p></div>';
+          el.audioControls.innerHTML = '';
+          el.audioStatusText.textContent = 'Chưa có giai điệu — hãy tạo bài mới hoặc chọn mẫu trong mục Chọn nhanh.';
           return;
         }
 
@@ -2854,8 +2872,48 @@ YÊU CẦU BẮT BUỘC:
         copyText(combined, 'trọn bộ SEO YouTube');
       });
 
+      function resetWorkspace(silent = false) {
+        stopFallbackSynth();
+        // Reset Tab 1 (Sáng tác & Ký âm)
+        el.inputSongTitle.value = '';
+        el.inputIdea.value = '';
+        el.inputLyrics.value = '';
+        el.selectKey.value = 'auto';
+        el.selectFolk.value = '';
+        el.selectVocal.value = 'auto';
+        el.selectRegion.value = 'standard';
+        el.selectInstruments.value = 'auto';
+        el.inputInstruments.value = '';
+        el.inputInstruments.classList.add('hidden');
+        el.abcEditor.value = '';
+        el.sunoStyle.value = '';
+        state.rawSunoLyrics = '';
+        refreshSunoLyricsDisplay();
+        updateTelemetry();
+        renderSheetAndAudio();
+
+        // Reset Tab 2 (YouTube SEO)
+        seoEl.tracklist.value = '';
+        seoEl.singleTitle.value = '';
+        seoEl.genre.value = '';
+        seoEl.outDesc.value = '';
+        seoEl.outTimestamps.value = '';
+        seoEl.totalDuration.textContent = '00:00';
+        seoEl.outHashtags.value = '';
+        seoEl.outTags.value = '';
+        updateTrackCountUI();
+        updateSeoMetaCounters();
+        renderSeoTitles([]);
+
+        if (!silent) {
+          showToast('Đã làm mới toàn bộ trang — sẵn sàng tạo tác phẩm mới!', 'info');
+        }
+      }
+
+      document.getElementById('btn-reset-workspace').addEventListener('click', () => resetWorkspace(false));
+
       // =========================================================
-      // 12. INITIALIZATION
+      // 12. INITIALIZATION (START COMPLETELY CLEAN FOR NEW CREATION)
       // =========================================================
       window.addEventListener('DOMContentLoaded', () => {
         if (window.lucide) window.lucide.createIcons();
@@ -2865,11 +2923,7 @@ YÊU CẦU BẮT BUỘC:
           el.inputApiKey.value = savedKey;
         }
         updateKeyStatusUI();
-        loadDemoTrack('bolero', true);
-        seoEl.tracklist.value = SEO_SAMPLE_PLAYLIST;
-        seoEl.singleTitle.value = 'Mưa Đêm Phố Nhỏ (Bolero Remix)';
-        updateTrackCountUI();
-        generateSeoOffline(true);
+        resetWorkspace(true);
       });
     })();
   </script>
