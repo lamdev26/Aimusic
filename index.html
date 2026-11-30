@@ -489,6 +489,19 @@
             </select>
           </div>
 
+          <!-- Hitmaker Chorus Style Selector -->
+          <div class="sm:col-span-2 space-y-1">
+            <label for="select-chorus-style" class="text-xs font-medium text-stone-300">Công thức Điệp khúc chuẩn nhạc sĩ thị trường</label>
+            <select id="select-chorus-style"
+              class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-lg px-2.5 py-2 text-xs text-amber-50 outline-none">
+              <option value="auto">✨ Tự động chọn công thức Điệp khúc Hit chuẩn thể loại</option>
+              <option value="viral_hook">🔥 Câu Đinh Viral (A-A'-B-A, Title Drop dính tai 15-30s TikTok)</option>
+              <option value="ballad_confession">💔 Tự Sự Xé Lòng (Điệp cấu trúc 2 vế + Câu hỏi tu từ + Punchline)</option>
+              <option value="bolero_open">🎸 Vần Mở Ngân Rung (Nguyên âm sáng a/ơi/xa, cao trào da diết)</option>
+              <option value="drop_chant">⚡ Bắt Nhịp Bùng Nổ (Cụm điệp từ ngắn gãy gọn, dính beat Drop)</option>
+            </select>
+          </div>
+
           <!-- Instruments -->
           <div class="sm:col-span-2 space-y-1.5">
             <label for="select-instruments" class="text-xs font-medium text-stone-300">Nhạc cụ phối khí</label>
@@ -1304,6 +1317,7 @@ w: Sài Gòn rực rỡ | trong từng nhịp tim | cháy hết tuổi trẻ | n
         selectFolk: document.getElementById('select-folk'),
         selectVocal: document.getElementById('select-vocal'),
         selectRegion: document.getElementById('select-region'),
+        selectChorusStyle: document.getElementById('select-chorus-style'),
         selectInstruments: document.getElementById('select-instruments'),
         inputInstruments: document.getElementById('input-instruments'),
         btnSynthLoop: document.getElementById('btn-synth-loop'),
@@ -1446,8 +1460,11 @@ w: Sài Gòn rực rỡ | trong từng nhịp tim | cháy hết tuổi trẻ | n
           pill.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-stone-800 text-stone-400 border border-stone-700';
           return;
         }
+        const chorusCount = ((text || '').match(/\[\s*Chorus/gi) || []).length;
         if (hasStruct && !hasDigits && lines.length >= 4) {
-          pill.textContent = `✓ Chuẩn Suno • TB ${avg} âm/câu`;
+          pill.textContent = chorusCount >= 2
+            ? `✓ Chuẩn Suno • ${chorusCount}x Điệp khúc cao trào`
+            : `✓ Chuẩn Suno • TB ${avg} âm/câu`;
           pill.className = 'text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
         } else {
           pill.textContent = `TB ${avg} âm/câu • Đã lọc rác`;
@@ -2000,6 +2017,17 @@ w: Sài Gòn rực rỡ | trong từng nhịp tim | cháy hết tuổi trẻ | n
       // =========================================================
       // 9. GEMINI API INTEGRATION (STRUCTURED JSON OUTPUT + BYOK)
       // =========================================================
+      function getChorusFormulaGuide() {
+        const map = {
+          auto: 'Tự chọn công thức Điệp khúc Hit thương mại phù hợp nhất với thể loại (cấu trúc đối xứng A-A\'-B-C, đặt câu đinh Title Drop ngay đầu hoặc chốt cuối, dùng nguyên âm mở vang sáng ở nốt cao trào).',
+          viral_hook: 'Công thức Câu Đinh Viral TikTok (A-A\'-B-A): Mở đầu ngay bằng câu đinh cực ngắn, đắt giá (chứa tiêu đề/từ khóa chính), lặp lại biến tấu ở câu 2, đẩy cao trào ở câu 3 và chốt lại bằng câu đinh để cắt đoạn 15-30s nghe là thuộc ngay.',
+          ballad_confession: 'Công thức Tự Sự Xé Lòng chuẩn V-Pop Ballad: Dùng điệp cấu trúc 2 vế song hành (VD: "Hóa ra...", "Giá như...", "Chỉ tiếc là...") kết hợp câu hỏi tu từ hoặc lời thú nhận chạm đáy cảm xúc và 1 câu Punchline chốt điệp khúc găm thẳng vào tim.',
+          bolero_open: 'Công thức Vần Mở Ngân Rung chuẩn Nhạc sĩ Bolero/Trữ tình: Chọn các từ có nguyên âm mở vang sáng (a, ơ, ơi, ai, thương, xa, mưa...) đặt đúng vị trí nốt cao để ca sĩ ngân rung vibrato cực ngọt, vần lưng và vần chân quyện mượt.',
+          drop_chant: 'Công thức Bắt Nhịp Bùng Nổ (EDM/Vinahouse/Pop): Viết cụm từ ngắn gọn, nhịp gãy gọn giàu năng lượng, lặp mô-típ điệp từ 2-3 nhịp cực dính beat để bùng nổ ngay khi vào Drop.'
+        };
+        return map[el.selectChorusStyle.value] || map.auto;
+      }
+
       function setBusy(busy, label) {
         state.isBusy = busy;
         el.btnCompose.disabled = busy;
@@ -2109,6 +2137,9 @@ Hãy viết lời bài hát hoàn chỉnh, sâu sắc, ĐẠT CHUẨN NGAY TRONG
 
 QUY TẮC CHẤT LƯỢNG & CẤU TRÚC METATAGS SUNO CHUẨN MẪU (TRÁNH DƯ THỪA & RÁC):
 1. Bám sát 100% trọng tâm ý tưởng, viết lời giàu cảm xúc tự nhiên, ngắt nhịp tinh tế bằng dấu phẩy (,), dấu chấm (.), dấu chấm than (!), dấu ba chấm (...) để Suno lấy hơi chuẩn, không sáo rỗng hay lặp ý thừa.
+   - BẮT BUỘC PHẦN ĐIỆP KHÚC (CHORUS) ĐẠT CHUẨN NHẠC SĨ HIT THỊ TRƯỜNG:
+     + Áp dụng công thức: ${getChorusFormulaGuide()}
+     + Kỹ thuật Hitmaker thực chiến: (a) Tương phản nhịp rõ rệt — Verse kể chuyện đời thường, Pre-Chorus nén cảm xúc bằng câu ngắn dồn hơi, rồi Chorus bung mở bùng nổ; (b) Ưu tiên nguyên âm mở vang sáng (a, ơ, ơi, ai, thương, xa...) ở các nốt cao để Suno hát lên cao cực bay không bị nghẹt tiếng; (c) Dùng điệp cấu trúc 2 vế sóng đôi + 1 câu đinh (Title Drop / Punchline) nghe 1 lần là nhớ ngay; (d) Giữ nhất quán lõi Điệp khúc qua 3 lần lặp với cường độ dâng dần lên đỉnh điểm ở Chorus cuối.
 2. BẮT BUỘC dùng đúng định dạng thẻ Metatag gộp 1 dòng tiếng Anh chuyên sâu theo cấu trúc 11 phần chuẩn sau (tùy chỉnh nhạc cụ, chất giọng và BPM khớp thể loại):
    - [Instrumental Intro: <mô tả nhạc cụ mở đầu, không khí>, STRICTLY NO VOCALS]
    - [Verse 1: <chất giọng, cách hát trầm lắng kể chuyện>]
@@ -2196,7 +2227,7 @@ Hãy sáng tác và phổ nhạc theo cấu hình sau:
 - Nhạc cụ phối khí: ${instruments}
 
 YÊU CẦU CHUYÊN SÂU NGHIÊM NGẶT (CHUẨN NGAY 1 LẦN TẠO, KHÔNG RÁC):
-1. "suno_lyrics": Sáng tác/chỉnh biên lời bài hát cực kỳ sắc nét, bám sát trọng tâm ý tưởng, giàu cảm xúc, ngắt nhịp tự nhiên bằng dấu câu (, . ! ...), KHÔNG lan man dư thừa, KHÔNG emoji, KHÔNG chữ số thô trong lời hát. BẮT BUỘC định dạng Metatag gộp 1 dòng chi tiết theo đúng cấu trúc chuẩn Suno:
+1. "suno_lyrics": Sáng tác/chỉnh biên lời bài hát cực kỳ sắc nét, bám sát trọng tâm ý tưởng, giàu cảm xúc, ngắt nhịp tự nhiên bằng dấu câu (, . ! ...), KHÔNG lan man dư thừa, KHÔNG emoji, KHÔNG chữ số thô. ĐẶC BIỆT — CHUẨN ĐIỆP KHÚC NHẠC SĨ HIT THỊ TRƯỜNG: Áp dụng đúng công thức (${getChorusFormulaGuide()}). Verse kể chuyện gần gũi, Pre-Chorus dồn lực nén cảm xúc, rồi bung nổ ở Chorus bằng điệp cấu trúc sóng đôi A-A'-B-C, đặt nguyên âm mở vang sáng (a, ơi, ai, xa, thương...) ở nốt cao trào để Suno ngân cực bay, có câu đinh Title Drop / Punchline găm thẳng vào trí nhớ người nghe và giữ nhất quán lõi điệp khúc dâng dần năng lượng qua 3 lần Chorus. BẮT BUỘC định dạng Metatag gộp 1 dòng chi tiết theo đúng cấu trúc chuẩn Suno:
    [Instrumental Intro: <nhạc cụ & mood phù hợp thể loại>, STRICTLY NO VOCALS]
    [Verse 1: <chất giọng & sắc thái restrained/reflective>]
    [Pre-Chorus: <rising vocal, smooth phrasing>]
@@ -2209,11 +2240,11 @@ YÊU CẦU CHUYÊN SÂU NGHIÊM NGẶT (CHUẨN NGAY 1 LẦN TẠO, KHÔNG RÁC)
    [Chorus: <maximum vocal climax, powerful belting, full energy>]
    [Outro: <soft breathy vocal, fading instruments>, STRICTLY NO RANDOM VOCALS]
    (BẮT BUỘC xuống dòng \n sau mỗi thẻ [...] và sau MỖI CÂU HÁT, chèn dòng trống \n\n trước mỗi đoạn mới để người dùng dễ xóa/tách từng dòng; tuyệt đối không viết dính liền nhiều câu thành 1 dòng hay viết 2 thẻ ngoặc vuông chồng nhau).
-2. "abc_notation": Chuỗi ABC Notation hợp lệ 100% cho abcjs, đủ header X:1, T:, C:AI Music Studio, M:, L:1/8, Q:, K:, hợp âm trong ngoặc kép (VD: "Am"), tổng số phách từng ô nhịp chuẩn xác và dòng lời w: khớp sát lời chính ở trên.
+2. "abc_notation": Chuỗi ABC Notation hợp lệ 100% cho abcjs, đủ header X:1, T:, C:AI Music Studio, M:, L:1/8, Q:, K:, hợp âm trong ngoặc kép (VD: "Am"), tổng số phách từng ô nhịp chuẩn xác, dòng lời w: khớp sát lời chính. Đặc biệt, giai điệu phần P:Điệp Khúc (Chorus) phải viết như nhạc sĩ hit thị trường: dùng vòng hợp âm thương mại dễ nghe (VD: IV-V-iii-vi hoặc i-VI-III-VII), cao độ lên quãng cao hơn Verse 3–5 bậc, có mô-típ giai điệu lặp đối xứng cực kỳ bắt tai.
 3. "suno_style": Chuỗi tiếng Anh TỐI ƯU CHUYÊN SÂU cho ô Style of Music của Suno AI (mục tiêu 550–900 ký tự, TUYỆT ĐỐI KHÔNG VƯỢT QUÁ 950 KÝ TỰ KỂ CẢ KHOẢNG TRỐNG). Viết liền 1 đoạn phân tách bằng dấu phẩy (không xuống dòng, không gạch đầu dòng, không emoji, không nêu tên ca sĩ thật), bao quát đủ 5 lớp kỹ thuật:
    - Genre, Sub-genre & Era/Cultural style (VD: Vietnamese Bolero / Mekong Delta Pentatonic / Vinahouse EDM / GuFeng).
    - Exact Tempo (BPM), Time Signature, Key & Groove feel.
-   - Vocal Architecture: timbre, register, vibrato, breath control, emotional arc (restrained Verse -> soaring Chorus), exact Vietnamese regional accent.
+   - Vocal Architecture: timbre, register, vibrato, breath control, dramatic emotional lift into an unforgettable catchy anthemic Chorus hook (restrained Verse -> explosive soaring Chorus), exact Vietnamese regional accent.
    - Detailed Instrumentation & Arrangement: lead instruments, bass texture, percussion/drums, strings/pads, dynamic transitions.
    - Mix & Mastering Polish: studio fidelity, vocal clarity, stereo width, warm analog or punchy modern low-end.`;
 
@@ -3044,6 +3075,7 @@ YÊU CẦU BẮT BUỘC:
         el.selectFolk.value = '';
         el.selectVocal.value = 'auto';
         el.selectRegion.value = 'standard';
+        el.selectChorusStyle.value = 'auto';
         el.selectInstruments.value = 'auto';
         el.inputInstruments.value = '';
         el.inputInstruments.classList.add('hidden');
