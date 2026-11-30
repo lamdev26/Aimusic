@@ -643,16 +643,18 @@
           </button>
         </div>
 
-        <!-- Style of Music -->
+        <!-- Style of Music (Max 950 chars including spaces) -->
         <div class="space-y-1.5">
-          <div class="flex items-center justify-between">
-            <label for="suno-style" class="text-xs font-semibold text-amber-300 uppercase tracking-wider">Style of Music (Tiếng Anh tối ưu cho Suno)</label>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <label for="suno-style" class="text-xs font-semibold text-amber-300 uppercase tracking-wider">
+              Style of Music (Tiếng Anh tối ưu Suno — <span id="suno-style-chars" class="font-mono text-emerald-400">0 / 950</span> ký tự)
+            </label>
             <button id="btn-copy-style" type="button"
               class="px-2 py-0.5 rounded text-[11px] font-medium bg-[#231d2f] hover:bg-[#302840] text-stone-200 border border-stone-700/80 transition">
               Copy Style
             </button>
           </div>
-          <textarea id="suno-style" rows="3" placeholder="Style of Music tiếng Anh tối ưu cho Suno AI sẽ hiển thị tại đây..."
+          <textarea id="suno-style" rows="5" maxlength="950" placeholder="Style of Music tiếng Anh chuyên sâu cho Suno AI (tối đa 950 ký tự kể cả khoảng trống) sẽ hiển thị tại đây..."
             class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-xl p-3 text-xs sm:text-sm text-orange-200 leading-relaxed outline-none resize-y"></textarea>
         </div>
 
@@ -1492,9 +1494,49 @@ w: Sài Gòn rực rỡ | trong từng nhịp tim | cháy hết tuổi trẻ | n
         el.sunoLyrics.value = formatSunoLyrics(state.rawSunoLyrics);
       }
 
+      const MAX_SUNO_STYLE_CHARS = 950;
+
+      function enforceStyleLimit(text, maxLen = MAX_SUNO_STYLE_CHARS) {
+        let clean = (text || '')
+          .replace(/[\r\n]+/g, ' ')
+          .replace(/[\u{1F300}-\u{1FAFF}]/gu, '')
+          .replace(/\s+/g, ' ')
+          .replace(/\s*,\s*/g, ', ')
+          .replace(/,{2,}/g, ',')
+          .replace(/^[,\s]+|[,\s]+$/g, '');
+        if (clean.length <= maxLen) return clean;
+        // Trim cleanly at the last comma or space within maxLen
+        let cut = clean.slice(0, maxLen);
+        const lastComma = cut.lastIndexOf(',');
+        const lastSpace = cut.lastIndexOf(' ');
+        if (lastComma >= maxLen - 120) {
+          cut = cut.slice(0, lastComma);
+        } else if (lastSpace > 0) {
+          cut = cut.slice(0, lastSpace);
+        }
+        return cut.replace(/[,\s]+$/, '');
+      }
+
+      function updateStyleCharCounter() {
+        const counter = document.getElementById('suno-style-chars');
+        if (!counter) return;
+        const len = el.sunoStyle.value.length;
+        counter.textContent = `${len} / ${MAX_SUNO_STYLE_CHARS}`;
+        if (len > MAX_SUNO_STYLE_CHARS) {
+          counter.className = 'font-mono text-rose-400';
+        } else if (len >= 850) {
+          counter.className = 'font-mono text-amber-400';
+        } else {
+          counter.className = 'font-mono text-emerald-400';
+        }
+      }
+
       function syncRegionToStyle() {
         const current = el.sunoStyle.value.trim();
-        if (!current) return;
+        if (!current) {
+          updateStyleCharCounter();
+          return;
+        }
         const targetTag = REGION_STYLE_TAGS[el.selectRegion.value] || REGION_STYLE_TAGS.standard;
         const allTags = Object.values(REGION_STYLE_TAGS);
         let updated = current;
@@ -1509,7 +1551,8 @@ w: Sài Gòn rực rỡ | trong từng nhịp tim | cháy hết tuổi trẻ | n
         if (!replaced) {
           updated = updated.replace(/,\s*$/, '') + ', ' + targetTag;
         }
-        el.sunoStyle.value = updated;
+        el.sunoStyle.value = enforceStyleLimit(updated, MAX_SUNO_STYLE_CHARS);
+        updateStyleCharCounter();
       }
 
       // =========================================================
@@ -2167,7 +2210,12 @@ YÊU CẦU CHUYÊN SÂU NGHIÊM NGẶT (CHUẨN NGAY 1 LẦN TẠO, KHÔNG RÁC)
    [Outro: <soft breathy vocal, fading instruments>, STRICTLY NO RANDOM VOCALS]
    (BẮT BUỘC xuống dòng \n sau mỗi thẻ [...] và sau MỖI CÂU HÁT, chèn dòng trống \n\n trước mỗi đoạn mới để người dùng dễ xóa/tách từng dòng; tuyệt đối không viết dính liền nhiều câu thành 1 dòng hay viết 2 thẻ ngoặc vuông chồng nhau).
 2. "abc_notation": Chuỗi ABC Notation hợp lệ 100% cho abcjs, đủ header X:1, T:, C:AI Music Studio, M:, L:1/8, Q:, K:, hợp âm trong ngoặc kép (VD: "Am"), tổng số phách từng ô nhịp chuẩn xác và dòng lời w: khớp sát lời chính ở trên.
-3. "suno_style": Chuỗi tiếng Anh cô đọng dưới 200 ký tự cho ô Style of Music của Suno AI, ghi rõ thể loại, BPM, nhạc cụ, chất giọng và vùng miền.`;
+3. "suno_style": Chuỗi tiếng Anh TỐI ƯU CHUYÊN SÂU cho ô Style of Music của Suno AI (mục tiêu 550–900 ký tự, TUYỆT ĐỐI KHÔNG VƯỢT QUÁ 950 KÝ TỰ KỂ CẢ KHOẢNG TRỐNG). Viết liền 1 đoạn phân tách bằng dấu phẩy (không xuống dòng, không gạch đầu dòng, không emoji, không nêu tên ca sĩ thật), bao quát đủ 5 lớp kỹ thuật:
+   - Genre, Sub-genre & Era/Cultural style (VD: Vietnamese Bolero / Mekong Delta Pentatonic / Vinahouse EDM / GuFeng).
+   - Exact Tempo (BPM), Time Signature, Key & Groove feel.
+   - Vocal Architecture: timbre, register, vibrato, breath control, emotional arc (restrained Verse -> soaring Chorus), exact Vietnamese regional accent.
+   - Detailed Instrumentation & Arrangement: lead instruments, bass texture, percussion/drums, strings/pads, dynamic transitions.
+   - Mix & Mastering Polish: studio fidelity, vocal clarity, stereo width, warm analog or punchy modern low-end.`;
 
           const schema = {
             type: 'OBJECT',
@@ -2183,7 +2231,8 @@ YÊU CẦU CHUYÊN SÂU NGHIÊM NGẶT (CHUẨN NGAY 1 LẦN TẠO, KHÔNG RÁC)
           const result = await callGeminiJSON(prompt, schema);
           if (result.title) el.inputSongTitle.value = result.title;
           el.abcEditor.value = sanitizeABC(result.abc_notation);
-          el.sunoStyle.value = result.suno_style;
+          el.sunoStyle.value = enforceStyleLimit(result.suno_style, MAX_SUNO_STYLE_CHARS);
+          updateStyleCharCounter();
           state.rawSunoLyrics = result.suno_lyrics;
           refreshSunoLyricsDisplay();
           renderSheetAndAudio();
@@ -2206,7 +2255,8 @@ YÊU CẦU CHUYÊN SÂU NGHIÊM NGẶT (CHUẨN NGAY 1 LẦN TẠO, KHÔNG RÁC)
         el.selectKey.value = track.key;
         el.selectRegion.value = track.region;
         el.abcEditor.value = track.abc;
-        el.sunoStyle.value = track.style;
+        el.sunoStyle.value = enforceStyleLimit(track.style, MAX_SUNO_STYLE_CHARS);
+        updateStyleCharCounter();
         state.rawSunoLyrics = track.rawLyricsWithChords;
         refreshSunoLyricsDisplay();
         updateTelemetry();
@@ -2356,6 +2406,13 @@ YÊU CẦU CHUYÊN SÂU NGHIÊM NGẶT (CHUẨN NGAY 1 LẦN TẠO, KHÔNG RÁC)
       document.getElementById('btn-drawer-poem').addEventListener('click', () => {
         pasteSamplePoem();
         closeDrawer();
+      });
+
+      el.sunoStyle.addEventListener('input', () => {
+        if (el.sunoStyle.value.length > MAX_SUNO_STYLE_CHARS) {
+          el.sunoStyle.value = el.sunoStyle.value.slice(0, MAX_SUNO_STYLE_CHARS);
+        }
+        updateStyleCharCounter();
       });
 
       el.sunoLyrics.addEventListener('input', () => {
@@ -2992,6 +3049,7 @@ YÊU CẦU BẮT BUỘC:
         el.inputInstruments.classList.add('hidden');
         el.abcEditor.value = '';
         el.sunoStyle.value = '';
+        updateStyleCharCounter();
         state.rawSunoLyrics = '';
         refreshSunoLyricsDisplay();
         updateTelemetry();
