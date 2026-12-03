@@ -1142,14 +1142,14 @@
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
             <label for="seo-out-hashtags" class="text-xs font-semibold text-amber-300 uppercase tracking-wider">
-              Hashtag (<span id="seo-hashtag-count" class="text-stone-400">0 / 15 thẻ</span>)
+              Hashtag (<span id="seo-hashtag-count" class="text-stone-400">0 / 35+ thẻ</span>)
             </label>
             <button id="btn-seo-copy-hashtags" type="button"
               class="px-2.5 py-0.5 rounded text-[11px] font-medium bg-[#231d2f] hover:bg-[#302840] text-stone-200 border border-stone-700/80 transition">
               Copy Hashtag
             </button>
           </div>
-          <textarea id="seo-out-hashtags" rows="3"
+          <textarea id="seo-out-hashtags" rows="4"
             class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-xl p-3 text-xs text-orange-200 leading-relaxed outline-none resize-y"></textarea>
         </div>
 
@@ -4028,9 +4028,40 @@ Duyên Phận Miền Tây`;
         return tagStr;
       }
 
-      function capHashtags(rawHashtagString, maxCount = 12) {
+      function capHashtags(rawHashtagString, maxCount = 45) {
         const tokens = (rawHashtagString || '').match(/#[^\s#]+/g) || [];
         return Array.from(new Set(tokens)).slice(0, maxCount).join(' ');
+      }
+
+      function buildRichHashtags({ focusKwRaw, genreRaw, refSongs, contextsArr, trendsArr, channel, isPlaylist, aiHashtags = '' }) {
+        const seedTokens = (aiHashtags.match(/#[^\s#]+/g) || []).map(t => t.slice(1));
+        const gTok = toHashtagToken(genreRaw || 'NhacViet');
+        const fTok = toHashtagToken(focusKwRaw || genreRaw || 'NhacHay');
+        const pool = [
+          ...seedTokens,
+          fTok,
+          gTok,
+          gTok ? `LK${gTok}` : '',
+          gTok ? `LienKhuc${gTok}` : '',
+          gTok ? `BXH${gTok}` : '',
+          gTok ? `Top${gTok}` : '',
+          ...refSongs.map(s => toHashtagToken(s)),
+          ...contextsArr.map(c => toHashtagToken(c)),
+          ...trendsArr.map(t => toHashtagToken(t)),
+          channel ? toHashtagToken(channel) : '',
+          isPlaylist ? 'LienKhuc' : 'OfficialAudio',
+          'NhacHay2026', 'TopTrending', 'YouTubeMusic', 'NhacViet', 'NhacTre',
+          'NhacRemix', 'NhacTikTok', 'NhacHotTikTok', 'TrieuView', 'NgheLaNghien',
+          'AmNhacVietNam', 'VPop', 'Vinahouse', 'Nonstop2026', 'TuyenTapNhacHay',
+          'NhacMoiNhat', 'NhacThinhHanh', 'BXHNhacViet', 'NhacNgheThuGian',
+          'NhacTamTrang', 'NhacLaiXe', 'NhacQuanCafe', 'NhacChill', 'NhacBolero',
+          'NhacTruTinh', 'MusicStudio', 'LyricVideo', 'Audio2026', 'HotTrend2026',
+          'NhacBatHu', 'GiaiDieuHay', 'RemixCucChay', 'BassBoosted', 'SuperBass',
+          'Playlist2026', 'TopHits2026', 'NhacChonLoc', 'SunoAI', 'AIMusic'
+        ].filter(t => t && t.length >= 2);
+
+        const unique = Array.from(new Set(pool)).slice(0, 40);
+        return unique.map(t => '#' + t);
       }
 
       function getPrimarySeoTitle() {
@@ -4040,12 +4071,15 @@ Duyên Phận Miền Tây`;
 
       function updateSeoMetaCounters() {
         const hCount = (seoEl.outHashtags.value.match(/#[^\s#]+/g) || []).length;
-        if (hCount > 15) {
-          seoEl.hashtagCount.textContent = `${hCount} / 15 thẻ (Vượt ngưỡng — YouTube sẽ bỏ qua!)`;
-          seoEl.hashtagCount.className = 'text-rose-400 font-semibold';
-        } else {
-          seoEl.hashtagCount.textContent = `${hCount} / 15 thẻ`;
+        if (hCount >= 35) {
+          seoEl.hashtagCount.textContent = `${hCount} thẻ (Đạt chuẩn ≥ 35 thẻ)`;
           seoEl.hashtagCount.className = 'text-emerald-400 font-mono';
+        } else if (hCount > 0) {
+          seoEl.hashtagCount.textContent = `${hCount} / 35+ thẻ`;
+          seoEl.hashtagCount.className = 'text-amber-300 font-mono';
+        } else {
+          seoEl.hashtagCount.textContent = `0 / 35+ thẻ`;
+          seoEl.hashtagCount.className = 'text-stone-400 font-mono';
         }
         const tLen = seoEl.outTags.value.length;
         seoEl.tagChars.textContent = `${tLen} / 500`;
@@ -4134,8 +4168,9 @@ Duyên Phận Miền Tây`;
         // 4. Hashtags (15 pts)
         let hashPts = 0;
         const hCount = (hashtags.match(/#[^\s#]+/g) || []).length;
-        if (hCount >= 4 && hCount <= 12) hashPts = 15;
-        else if (hCount >= 1 && hCount <= 15) hashPts = 10;
+        if (hCount >= 35) hashPts = 15;
+        else if (hCount >= 15) hashPts = 10;
+        else if (hCount >= 1) hashPts = 5;
         score += hashPts;
         audits.push({ label: `Hashtag ${hashPts}/15`, ok: hashPts >= 12 });
 
@@ -4384,17 +4419,16 @@ Duyên Phận Miền Tây`;
           seoEl.totalDuration.textContent = tsData.totalFormatted;
         }
 
-        // Hashtags (capped strictly <= 10 for peak YouTube SEO)
-        const rawTags = [
-          toHashtagToken(focusKwRaw || genreRaw || 'NhacViet'),
-          'NhacHay2026', 'TopTrending', 'YouTubeMusic',
-          isPlaylist ? 'LienKhuc' : 'OfficialAudio',
-          ...refSongs.slice(0, 3).map(s => toHashtagToken(s)),
-          ...contextsArr.slice(0, 2).map(c => toHashtagToken(c)),
-          ...trendsArr.slice(0, 2).map(t => toHashtagToken(t)),
-          channel ? toHashtagToken(channel) : ''
-        ].filter(Boolean);
-        const uniqueHashtags = Array.from(new Set(rawTags)).slice(0, 10).map(t => '#' + t);
+        // Hashtags (min 35+ rich hashtags)
+        const uniqueHashtags = buildRichHashtags({
+          focusKwRaw,
+          genreRaw,
+          refSongs,
+          contextsArr,
+          trendsArr,
+          channel,
+          isPlaylist
+        });
         seoEl.outHashtags.value = uniqueHashtags.join(' ');
 
         // Description
@@ -4490,7 +4524,7 @@ YÊU CẦU NGHIÊM NGẶT:
 3. "thumbnail_text": Đúng 3–5 từ IN HOA cực ngắn, tương phản cảm xúc mạnh để đặt lên ảnh Thumbnail.
 4. "pinned_comment": 1 bình luận ghim thông minh kích thích người xem trả lời + chọn bài yêu thích.
 5. "hook_intro": Đoạn mở đầu 160–220 ký tự giàu từ khóa chính (hiển thị ngay trên "Xem thêm" của YouTube Search).
-6. "hashtags": 6–10 hashtag chất lượng cao (tối đa 12, tuyệt đối không quá 15).
+6. "hashtags": Tạo tối thiểu 35–42 hashtag chất lượng cao (đa dạng từ khóa chính, tên bài hát, thể loại, ngữ cảnh nghe nhạc và từ khóa thịnh hành), viết liền không dấu bắt đầu bằng dấu #.
 7. "tags": Danh sách từ khóa phân cách bằng dấu phẩy gồm từ khóa chính + tên bài (CẢ CÓ DẤU VÀ KHÔNG DẤU) + từ khóa ngữ cảnh dài, tổng độ dài 400–485 ký tự.
 8. "ab_test_tip": 1 câu ngắn gợi ý cách thiết kế màu sắc/ảnh Thumbnail để thắng A/B Testing CTR.`;
 
@@ -4539,9 +4573,17 @@ YÊU CẦU NGHIÊM NGẶT:
             seoEl.totalDuration.textContent = tsData.totalFormatted;
           }
 
-          const cappedHashStr = capHashtags(result.hashtags || '', 10);
-          seoEl.outHashtags.value = cappedHashStr;
-          const topHashArr = cappedHashStr ? cappedHashStr.split(' ') : [];
+          const topHashArr = buildRichHashtags({
+            focusKwRaw: focusKw,
+            genreRaw: seoEl.genre.value.trim(),
+            refSongs,
+            contextsArr,
+            trendsArr: Array.from(seoState.selectedTrends),
+            channel: seoEl.channelName.value.trim(),
+            isPlaylist,
+            aiHashtags: result.hashtags || ''
+          });
+          seoEl.outHashtags.value = topHashArr.join(' ');
 
           const leadTitle = (result.titles && result.titles[0] ? result.titles[0].title : refSongs[0]).toUpperCase();
           seoEl.outDesc.value = buildSeoDescription({
