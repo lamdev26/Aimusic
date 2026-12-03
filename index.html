@@ -792,9 +792,12 @@
             <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-rose-500 to-amber-500 text-stone-950 font-display font-bold text-xs flex items-center justify-center shrink-0">
               YT
             </span>
-            <h2 class="font-semibold text-sm sm:text-base text-amber-50">Cấu Hình Tiêu Đề &amp; SEO YouTube</h2>
+            <div>
+              <h2 class="font-semibold text-sm sm:text-base text-amber-50">YouTube Music SEO Pro</h2>
+              <p class="text-[10px] text-stone-400">Chuẩn thuật toán YouTube Search, Browse &amp; Suggested</p>
+            </div>
           </div>
-          <button id="btn-seo-pull-studio" type="button" title="Lấy tên bài và thể loại đang soạn ở tab Sáng Tác"
+          <button id="btn-seo-pull-studio" type="button" title="Lấy tên bài, thể loại và lời đinh đang soạn ở tab Sáng Tác"
             class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition">
             Lấy từ tab Sáng tác
           </button>
@@ -812,11 +815,11 @@
           </button>
         </div>
 
-        <!-- Prefix Selector: LK, BXH, TOP, LIÊN KHÚC (ALL CAPS) -->
+        <!-- Prefix Selector: LK, BXH, TOP, LIÊN KHÚC, NONSTOP, TUYỂN TẬP, NHẠC (ALL CAPS) -->
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
-            <label class="text-xs font-medium text-stone-300">Tiền tố bắt đầu tiêu đề (CHỮ HOA)</label>
-            <span class="text-[10px] font-mono text-amber-400">AUTO UPPERCASE</span>
+            <label class="text-xs font-medium text-stone-300">Tiền tố bắt đầu tiêu đề (100% CHỮ HOA)</label>
+            <span class="text-[10px] font-mono text-amber-400">CTR BOOSTER</span>
           </div>
           <div class="flex flex-wrap gap-1.5" id="seo-prefix-group">
             <button type="button" data-prefix="ALL" class="seo-prefix-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-stone-950 transition">TẤT CẢ</button>
@@ -824,6 +827,9 @@
             <button type="button" data-prefix="BXH" class="seo-prefix-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#211b2c] text-stone-200 hover:bg-amber-500/20 border border-stone-700/80 transition">BXH</button>
             <button type="button" data-prefix="TOP" class="seo-prefix-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#211b2c] text-stone-200 hover:bg-amber-500/20 border border-stone-700/80 transition">TOP</button>
             <button type="button" data-prefix="LIÊN KHÚC" class="seo-prefix-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#211b2c] text-stone-200 hover:bg-amber-500/20 border border-stone-700/80 transition">LIÊN KHÚC</button>
+            <button type="button" data-prefix="NONSTOP" class="seo-prefix-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#211b2c] text-stone-200 hover:bg-amber-500/20 border border-stone-700/80 transition">NONSTOP</button>
+            <button type="button" data-prefix="TUYỂN TẬP" class="seo-prefix-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#211b2c] text-stone-200 hover:bg-amber-500/20 border border-stone-700/80 transition">TUYỂN TẬP</button>
+            <button type="button" data-prefix="NHẠC" class="seo-prefix-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#211b2c] text-stone-200 hover:bg-amber-500/20 border border-stone-700/80 transition">NHẠC</button>
           </div>
         </div>
 
@@ -844,26 +850,52 @@
               </button>
             </div>
           </div>
-          <textarea id="seo-tracklist" rows="6"
-            placeholder="Nhập mỗi dòng 1 bài (có thể kèm thời lượng để tự tính Timestamp):&#10;Mưa Đêm Phố Nhỏ - 04:15&#10;Chiều Bến Sông Quê - 04:30&#10;Đêm Sài Gòn Rực Rỡ - 03:50"
+          <textarea id="seo-tracklist" rows="5"
+            placeholder="Nhập mỗi dòng 1 tên bài hát (không cần ghi thời gian phía sau):&#10;Mưa Đêm Phố Nhỏ&#10;Chiều Bến Sông Quê&#10;Đêm Sài Gòn Rực Rỡ"
             class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-xl px-3 py-2 text-xs text-amber-50 placeholder-stone-500 outline-none resize-y leading-relaxed"></textarea>
           <p id="seo-chapters-hint" class="text-[11px] text-stone-400">Hệ thống tự lấy 2–3 bài đầu làm tham chiếu tiêu đề. YouTube Chapters cần tối thiểu 3 bài (mỗi bài ≥ 10s).</p>
         </div>
 
         <!-- Single Track Input Block -->
-        <div id="seo-single-box" class="hidden space-y-1.5">
-          <label for="seo-single-title" class="text-xs font-medium text-stone-300">Tên bài lẻ (làm tham chiếu tiêu đề chính)</label>
-          <input id="seo-single-title" type="text"
-            placeholder="VD: Mưa Đêm Phố Nhỏ (Bolero Remix)"
-            class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-xl px-3 py-2 text-xs sm:text-sm text-amber-50 placeholder-stone-500 outline-none" />
+        <div id="seo-single-box" class="hidden space-y-2.5">
+          <div class="space-y-1">
+            <label for="seo-single-title" class="text-xs font-medium text-stone-300">Tên bài lẻ (từ khóa trung tâm tiêu đề)</label>
+            <input id="seo-single-title" type="text"
+              placeholder="VD: Mưa Đêm Phố Nhỏ (Bolero Remix)"
+              class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-xl px-3 py-2 text-xs sm:text-sm text-amber-50 placeholder-stone-500 outline-none" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div class="space-y-1">
+              <label for="seo-artist" class="text-xs font-medium text-stone-300">Ca sĩ / Phiên bản (tùy chọn)</label>
+              <input id="seo-artist" type="text" placeholder="VD: AI Vocal / Lofi Cover"
+                class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-lg px-2.5 py-1.5 text-xs text-amber-50 placeholder-stone-500 outline-none" />
+            </div>
+            <div class="space-y-1">
+              <label for="seo-lyric-hook" class="text-xs font-medium text-stone-300">Câu hát đinh (SEO tìm theo lời)</label>
+              <input id="seo-lyric-hook" type="text" placeholder="VD: Đêm nay mưa rơi ngã nghiêng..."
+                class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-lg px-2.5 py-1.5 text-xs text-amber-50 placeholder-stone-500 outline-none" />
+            </div>
+          </div>
         </div>
 
-        <!-- Channel, Link, Genre -->
+        <!-- Focus Keyword, Genre, Year, Channel -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div class="space-y-1">
-            <label for="seo-channel-name" class="text-xs font-medium text-stone-300">Tên Kênh / Producer / DJ</label>
-            <input id="seo-channel-name" type="text" placeholder="VD: Music Studio Official"
+            <label for="seo-focus-keyword" class="text-xs font-medium text-stone-300">Từ khóa SEO chính (Khách tìm kiếm)</label>
+            <input id="seo-focus-keyword" type="text"
+              placeholder="VD: nhạc trẻ remix, bolero buồn..."
               class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-lg px-2.5 py-2 text-xs text-amber-50 placeholder-stone-500 outline-none" />
+          </div>
+          <div class="space-y-1">
+            <label for="seo-year-tag" class="text-xs font-medium text-stone-300">Mốc thời gian / Nhãn năm</label>
+            <select id="seo-year-tag"
+              class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-lg px-2.5 py-2 text-xs text-amber-50 outline-none">
+              <option value="2026">2026 (Hot Trend năm nay)</option>
+              <option value="MỚI NHẤT 2026">MỚI NHẤT 2026</option>
+              <option value="2026 - 2027">2026 - 2027 (Đón đầu)</option>
+              <option value="BẤT HỦ">BẤT HỦ (Evergreen lâu dài)</option>
+              <option value="">Không gắn năm</option>
+            </select>
           </div>
           <div class="space-y-1">
             <label for="seo-genre" class="text-xs font-medium text-stone-300">Thể loại nhạc</label>
@@ -871,13 +903,36 @@
               placeholder="VD: Vinahouse Remix, Bolero, Pop Ballad..."
               class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-lg px-2.5 py-2 text-xs text-amber-50 placeholder-stone-500 outline-none" />
           </div>
+          <div class="space-y-1">
+            <label for="seo-channel-name" class="text-xs font-medium text-stone-300">Tên Kênh / Producer / DJ</label>
+            <input id="seo-channel-name" type="text" placeholder="VD: Music Studio Official"
+              class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-lg px-2.5 py-2 text-xs text-amber-50 placeholder-stone-500 outline-none" />
+          </div>
           <div class="sm:col-span-2 space-y-1">
             <div class="flex items-center justify-between">
-              <label for="seo-channel-url" class="text-xs font-medium text-stone-300">Link Kênh YouTube (tự gắn vào Mô tả)</label>
+              <label for="seo-channel-url" class="text-xs font-medium text-stone-300">Link Kênh YouTube (tự gắn nút Đăng Ký vào Mô tả)</label>
               <button id="btn-seo-copy-url" type="button" class="text-[11px] text-amber-400 hover:text-amber-300">Copy link</button>
             </div>
             <input id="seo-channel-url" type="text" inputmode="url" placeholder="Nhập tên kênh, @handle hoặc link (VD: @LamSKN hoặc youtube.com/@...)"
               class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-lg px-3 py-2 text-xs text-amber-50 placeholder-stone-500 outline-none" />
+          </div>
+        </div>
+
+        <!-- Listening Context Chips (Long-tail Search Intent) -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label class="text-xs font-medium text-stone-300">
+              Ngữ cảnh người nghe tìm kiếm (<span id="seo-context-count" class="text-emerald-400 font-semibold">0 ngữ cảnh</span>)
+            </label>
+            <span class="text-[10px] text-stone-400">Kéo traffic tìm kiếm ngách</span>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="seo-context-chips">
+            <button type="button" data-context="LÁI XE ĐƯỜNG DÀI" class="seo-context-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-emerald-500/40 transition">🚗 Lái xe đường dài</button>
+            <button type="button" data-context="QUÁN CAFE SANG TRỌNG" class="seo-context-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-emerald-500/40 transition">☕ Quán Cafe / Chill</button>
+            <button type="button" data-context="NGHE ĐÊM KHUYA TÂM TRẠNG" class="seo-context-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-emerald-500/40 transition">🌙 Đêm khuya tâm trạng</button>
+            <button type="button" data-context="QUẨY BAR TẬP GYM" class="seo-context-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-emerald-500/40 transition">⚡ Tập Gym / Quẩy Bar</button>
+            <button type="button" data-context="LÀM VIỆC HỌC BÀI" class="seo-context-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-emerald-500/40 transition">💻 Làm việc / Học bài</button>
+            <button type="button" data-context="TIỆC TÙNG HỌP MẶT" class="seo-context-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-emerald-500/40 transition">🥂 Tiệc tùng / Cuối tuần</button>
           </div>
         </div>
 
@@ -892,7 +947,7 @@
               Bỏ chọn hết
             </button>
           </div>
-          <div class="flex flex-wrap gap-1.5 max-h-44 overflow-y-auto p-2 rounded-xl bg-[#110e17] border border-stone-800/90" id="seo-trend-chips">
+          <div class="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto p-2 rounded-xl bg-[#110e17] border border-stone-800/90" id="seo-trend-chips">
             <button type="button" data-trend="TIKTOK HOT TREND 2026" class="seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-amber-500/20 text-amber-200 border border-amber-500/40 transition">🔥 TikTok Hot Trend 2026</button>
             <button type="button" data-trend="NHẠC TRẺ REMIX QUẨY CỰC SUNG" class="seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-amber-500/40 transition">⚡ Nhạc Trẻ Remix Quẩy Cực Sung</button>
             <button type="button" data-trend="BASS CỰC CĂNG" class="seo-trend-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-amber-500/40 transition">🔊 Bass Cực Căng</button>
@@ -927,14 +982,18 @@
         </div>
 
         <!-- Generate Action Buttons -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
+        <div class="flex flex-col sm:flex-row gap-2 pt-1">
           <button id="btn-seo-gen-ai" type="button"
-            class="py-2.5 px-3 rounded-xl font-semibold text-xs sm:text-sm bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 hover:from-amber-300 hover:via-orange-400 hover:to-rose-400 text-stone-950 shadow-lg shadow-orange-500/20 flex items-center justify-center gap-1.5 transition">
+            class="flex-1 py-2.5 px-3 rounded-xl font-semibold text-xs sm:text-sm bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 hover:from-amber-300 hover:via-orange-400 hover:to-rose-400 text-stone-950 shadow-lg shadow-orange-500/20 flex items-center justify-center gap-1.5 transition">
             <i data-lucide="sparkles" class="w-4 h-4"></i>
-            <span id="btn-seo-ai-text">Tạo SEO Hot (Gemini AI)</span>
+            <span id="btn-seo-ai-text">Tạo SEO Đỉnh Cao (AI)</span>
+          </button>
+          <button id="btn-seo-cancel-ai" type="button" title="Hủy phân tích SEO AI"
+            class="hidden py-2.5 px-3 rounded-xl font-semibold text-xs bg-rose-500/20 hover:bg-rose-500/35 text-rose-200 border border-rose-500/40 transition shrink-0">
+            Hủy
           </button>
           <button id="btn-seo-gen-offline" type="button"
-            class="py-2.5 px-3 rounded-xl font-semibold text-xs sm:text-sm bg-[#231d2f] hover:bg-[#302840] text-amber-200 border border-amber-500/30 flex items-center justify-center gap-1.5 transition">
+            class="flex-1 py-2.5 px-3 rounded-xl font-semibold text-xs sm:text-sm bg-[#231d2f] hover:bg-[#302840] text-amber-200 border border-amber-500/30 flex items-center justify-center gap-1.5 transition">
             <i data-lucide="zap" class="w-4 h-4 text-amber-400"></i>
             <span>Tạo Chuẩn SEO (Offline)</span>
           </button>
@@ -942,8 +1001,69 @@
       </div>
     </div>
 
-    <!-- SEO RIGHT COLUMN: Generated Titles, Thumbnail/Pin, Description, Timestamps, Hashtags & Tags -->
+    <!-- SEO RIGHT COLUMN: Live Audit Score, Feed Preview, Titles, Thumbnail/Pin, Description, Timestamps, Hashtags & Tags -->
     <div class="lg:col-span-7 flex flex-col gap-5">
+
+      <!-- Live SEO Score & Audit Card + YouTube Preview -->
+      <div id="seo-score-card" class="studio-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="px-2.5 py-1 rounded-xl bg-[#110e17] border border-amber-500/30 font-mono text-sm font-bold text-amber-300">
+              SEO <span id="seo-score-value" class="text-emerald-400">0</span>/100
+            </div>
+            <div>
+              <h2 class="font-semibold text-sm text-amber-50">Chấm Điểm Chuẩn SEO YouTube &amp; Xem Trước</h2>
+              <p id="seo-score-verdict" class="text-[11px] text-stone-400">Nhập bài hát và bấm Tạo SEO để kiểm tra độ chuẩn tìm kiếm &amp; CTR.</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-seo-download-txt" type="button" title="Tải toàn bộ bộ SEO thành file .txt để lưu trữ"
+              class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-[#231d2f] hover:bg-[#302840] text-stone-200 border border-stone-700/80 transition">
+              <i data-lucide="download" class="w-3.5 h-3.5 text-amber-400"></i>
+              <span>.TXT</span>
+            </button>
+            <button id="btn-seo-copy-all" type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition">
+              <i data-lucide="clipboard-copy" class="w-3.5 h-3.5"></i>
+              <span>Copy Trọn Bộ</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Score Bar -->
+        <div class="h-2 bg-[#110e17] rounded-full overflow-hidden border border-stone-800">
+          <div id="seo-score-bar" class="h-full bg-gradient-to-r from-amber-500 to-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+
+        <!-- 5 Audit Breakdown Pills -->
+        <div id="seo-audit-pills" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+
+        <!-- Mock YouTube Search / Mobile Feed Preview -->
+        <div class="rounded-xl bg-[#0e0b13] border border-stone-800 p-3 flex flex-col sm:flex-row gap-3 items-start">
+          <div class="relative w-full sm:w-44 aspect-video rounded-lg bg-gradient-to-br from-[#2b1824] via-[#1c1629] to-[#2c1e14] border border-amber-500/30 flex items-center justify-center p-2.5 text-center shrink-0 overflow-hidden">
+            <span id="seo-preview-thumb-text" class="font-display font-bold text-xs sm:text-[13px] leading-tight text-amber-200 drop-shadow">
+              LK NHẠC HOT 2026
+            </span>
+            <span id="seo-preview-duration" class="absolute bottom-1.5 right-1.5 px-1.5 py-0.5 rounded bg-black/80 font-mono text-[10px] font-semibold text-white">
+              00:00
+            </span>
+          </div>
+          <div class="flex-1 min-w-0 space-y-1">
+            <div class="text-[10px] font-mono uppercase tracking-wider text-stone-500">Mô phỏng hiển thị trên YouTube</div>
+            <div id="seo-preview-title" class="text-xs sm:text-sm font-bold text-amber-50 leading-snug line-clamp-2">
+              CHƯA CÓ TIÊU ĐỀ — HÃY TẠO SEO ĐỂ XEM TRƯỚC
+            </div>
+            <div class="text-[11px] text-stone-400 flex items-center gap-1.5">
+              <span id="seo-preview-channel">Kênh của bạn</span>
+              <span>•</span>
+              <span>Xem trước Search / Mobile</span>
+            </div>
+            <p id="seo-preview-snippet" class="text-[11px] text-stone-400 line-clamp-2 leading-relaxed">
+              2 dòng đầu mô tả (140 ký tự vàng) sẽ hiển thị tại đây để bạn kiểm tra mật độ từ khóa...
+            </p>
+          </div>
+        </div>
+      </div>
 
       <!-- Hot SEO Titles Card -->
       <div class="studio-card rounded-2xl p-4 sm:p-5 space-y-3.5">
@@ -953,38 +1073,37 @@
               <i data-lucide="flame" class="w-4 h-4 text-rose-400"></i>
               Tiêu Đề Hot SEO YouTube (100% CHỮ HOA)
             </h2>
-            <p class="text-[11px] text-stone-400">Bắt đầu bằng LK, BXH, TOP, LIÊN KHÚC • Tự tham chiếu bài hát • Khuyến nghị độ dài vàng 60–75 ký tự</p>
+            <p class="text-[11px] text-stone-400">Từ khóa chính ở đầu tiêu đề • Bấm <strong>Đặt làm chính</strong> để đồng bộ vào Mô tả &amp; Xem trước</p>
           </div>
-          <button id="btn-seo-copy-all" type="button"
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-500/30 transition">
-            <i data-lucide="clipboard-copy" class="w-3.5 h-3.5"></i>
-            <span>Copy Trọn Bộ SEO</span>
-          </button>
+          <span id="seo-titles-count" class="text-[11px] font-mono text-amber-300 px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/25">0 mẫu</span>
         </div>
 
         <div id="seo-titles-list" class="space-y-2.5"></div>
       </div>
 
-      <!-- Thumbnail Text & Pinned Comment -->
-      <div class="studio-card rounded-2xl p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between">
-            <label for="seo-out-thumb" class="text-xs font-semibold text-amber-300 uppercase tracking-wider">Chữ chèn Thumbnail</label>
-            <button id="btn-seo-copy-thumb" type="button"
-              class="px-2 py-0.5 rounded text-[11px] font-medium bg-[#231d2f] hover:bg-[#302840] text-stone-200 border border-stone-700/80 transition">Copy</button>
+      <!-- Thumbnail Text, Pinned Comment & A/B Strategy Tip -->
+      <div class="studio-card rounded-2xl p-4 sm:p-5 space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label for="seo-out-thumb" class="text-xs font-semibold text-amber-300 uppercase tracking-wider">Chữ chèn Thumbnail (3–5 từ)</label>
+              <button id="btn-seo-copy-thumb" type="button"
+                class="px-2 py-0.5 rounded text-[11px] font-medium bg-[#231d2f] hover:bg-[#302840] text-stone-200 border border-stone-700/80 transition">Copy</button>
+            </div>
+            <input id="seo-out-thumb" type="text" placeholder="VD: LK NHẠC REMIX TRIỆU VIEW"
+              class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-xl px-3 py-2 text-xs font-bold text-rose-200 outline-none" />
           </div>
-          <input id="seo-out-thumb" type="text" placeholder="VD: LK NHẠC REMIX TRIỆU VIEW"
-            class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-xl px-3 py-2 text-xs font-bold text-rose-200 outline-none" />
-        </div>
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between">
-            <label for="seo-out-pinned" class="text-xs font-semibold text-amber-300 uppercase tracking-wider">Bình luận ghim (Pinned)</label>
-            <button id="btn-seo-copy-pinned" type="button"
-              class="px-2 py-0.5 rounded text-[11px] font-medium bg-[#231d2f] hover:bg-[#302840] text-stone-200 border border-stone-700/80 transition">Copy</button>
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <label for="seo-out-pinned" class="text-xs font-semibold text-amber-300 uppercase tracking-wider">Bình luận ghim (Kéo tương tác)</label>
+              <button id="btn-seo-copy-pinned" type="button"
+                class="px-2 py-0.5 rounded text-[11px] font-medium bg-[#231d2f] hover:bg-[#302840] text-stone-200 border border-stone-700/80 transition">Copy</button>
+            </div>
+            <input id="seo-out-pinned" type="text" placeholder="Câu hỏi kích thích bình luận + link đăng ký..."
+              class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-xl px-3 py-2 text-xs text-stone-200 outline-none" />
           </div>
-          <input id="seo-out-pinned" type="text" placeholder="Câu hỏi kích thích bình luận + link đăng ký..."
-            class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-xl px-3 py-2 text-xs text-stone-200 outline-none" />
         </div>
+        <p id="seo-ab-tip" class="hidden text-[11px] text-emerald-300 bg-emerald-950/40 border border-emerald-500/25 rounded-xl px-3 py-2"></p>
       </div>
 
       <!-- Description + Timestamps + Hashtags + Tags -->
@@ -992,13 +1111,15 @@
         <!-- Description -->
         <div class="space-y-1.5">
           <div class="flex items-center justify-between">
-            <label for="seo-out-desc" class="text-xs font-semibold text-amber-300 uppercase tracking-wider">Mô tả Video (Description chuẩn SEO)</label>
+            <label for="seo-out-desc" class="text-xs font-semibold text-amber-300 uppercase tracking-wider">
+              Mô tả Video (<span id="seo-desc-chars" class="text-emerald-400 font-mono">0 / 5000</span> ký tự)
+            </label>
             <button id="btn-seo-copy-desc" type="button"
               class="px-2.5 py-0.5 rounded text-[11px] font-medium bg-[#231d2f] hover:bg-[#302840] text-stone-200 border border-stone-700/80 transition">
               Copy Mô tả
             </button>
           </div>
-          <textarea id="seo-out-desc" rows="6"
+          <textarea id="seo-out-desc" rows="7"
             class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-xl p-3 text-xs text-stone-200 leading-relaxed outline-none resize-y"></textarea>
         </div>
 
@@ -1034,14 +1155,20 @@
 
         <!-- YouTube Tags -->
         <div class="space-y-1.5">
-          <div class="flex items-center justify-between">
+          <div class="flex items-center justify-between gap-2">
             <label for="seo-out-tags" class="text-xs font-semibold text-amber-300 uppercase tracking-wider">
               Thẻ Từ Khóa YouTube (Tags — <span id="seo-tag-chars" class="text-emerald-400 font-mono">0 / 500</span> ký tự)
             </label>
-            <button id="btn-seo-copy-tags" type="button"
-              class="px-2.5 py-0.5 rounded text-[11px] font-medium bg-[#231d2f] hover:bg-[#302840] text-stone-200 border border-stone-700/80 transition">
-              Copy Thẻ Tag
-            </button>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-seo-optimize-tags" type="button" title="Tự động lọc trùng và cắt gọn khít dưới 500 ký tự"
+                class="px-2 py-0.5 rounded text-[11px] font-medium bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30 transition">
+                Lọc trùng &le;500
+              </button>
+              <button id="btn-seo-copy-tags" type="button"
+                class="px-2.5 py-0.5 rounded text-[11px] font-medium bg-[#231d2f] hover:bg-[#302840] text-stone-200 border border-stone-700/80 transition">
+                Copy Thẻ Tag
+              </button>
+            </div>
           </div>
           <textarea id="seo-out-tags" rows="4"
             class="w-full bg-[#110e17] border border-stone-700/75 focus:border-amber-500 rounded-xl p-3 text-xs text-stone-200 leading-relaxed outline-none resize-y"></textarea>
@@ -2910,7 +3037,13 @@ w: Sài Gòn rực rỡ | trong từng nhịp tim | cháy hết tuổi trẻ | n
         el.btnCompose.disabled = busy;
         el.btnGenLyrics.disabled = busy;
         el.btnResetWorkspace.disabled = busy;
-        if (seoEl && seoEl.btnGenAi) seoEl.btnGenAi.disabled = busy;
+        if (seoEl && seoEl.btnGenAi) {
+          seoEl.btnGenAi.disabled = busy;
+          seoEl.btnGenAi.classList.toggle('opacity-60', busy);
+        }
+        if (seoEl && seoEl.btnCancelAi) {
+          seoEl.btnCancelAi.classList.toggle('hidden', !busy);
+        }
         el.btnCompose.classList.toggle('opacity-60', busy);
         el.btnCancelAi.classList.toggle('hidden', !busy);
         el.btnComposeText.textContent = busy ? (label || 'Đang xử lý bằng Gemini AI...') : 'Phổ nhạc, Hòa âm & Xuất Suno';
@@ -3631,13 +3764,15 @@ YÊU CẦU CHUYÊN SÂU NGHIÊM NGẶT (CHUẨN NGAY 1 LẦN TẠO, KHÔNG RÁC)
       });
 
       // =========================================================
-      // 11.5 YOUTUBE MUSIC SEO HOT ENGINE
+      // 11.5 YOUTUBE MUSIC SEO PRO ENGINE
       // =========================================================
       const seoState = {
         mode: 'playlist', // 'playlist' | 'single'
-        prefix: 'ALL',    // 'ALL' | 'LK' | 'BXH' | 'TOP' | 'LIÊN KHÚC'
+        prefix: 'ALL',    // 'ALL' | 'LK' | 'BXH' | 'TOP' | 'LIÊN KHÚC' | 'NONSTOP' | 'TUYỂN TẬP' | 'NHẠC'
         selectedTrends: new Set(['TIKTOK HOT TREND 2026']),
-        titles: []
+        selectedContexts: new Set(),
+        titles: [],
+        primaryTitleIndex: 0
       };
 
       const seoEl = {
@@ -3653,13 +3788,29 @@ YÊU CẦU CHUYÊN SÂU NGHIÊM NGẶT (CHUẨN NGAY 1 LẦN TẠO, KHÔNG RÁC)
         trackCount: document.getElementById('seo-track-count'),
         chaptersHint: document.getElementById('seo-chapters-hint'),
         singleTitle: document.getElementById('seo-single-title'),
+        artist: document.getElementById('seo-artist'),
+        lyricHook: document.getElementById('seo-lyric-hook'),
+        focusKeyword: document.getElementById('seo-focus-keyword'),
+        yearTag: document.getElementById('seo-year-tag'),
         channelName: document.getElementById('seo-channel-name'),
         channelUrl: document.getElementById('seo-channel-url'),
         genre: document.getElementById('seo-genre'),
         titlesList: document.getElementById('seo-titles-list'),
+        titlesCount: document.getElementById('seo-titles-count'),
+        scoreValue: document.getElementById('seo-score-value'),
+        scoreVerdict: document.getElementById('seo-score-verdict'),
+        scoreBar: document.getElementById('seo-score-bar'),
+        auditPills: document.getElementById('seo-audit-pills'),
+        previewThumbText: document.getElementById('seo-preview-thumb-text'),
+        previewDuration: document.getElementById('seo-preview-duration'),
+        previewTitle: document.getElementById('seo-preview-title'),
+        previewChannel: document.getElementById('seo-preview-channel'),
+        previewSnippet: document.getElementById('seo-preview-snippet'),
         outThumb: document.getElementById('seo-out-thumb'),
         outPinned: document.getElementById('seo-out-pinned'),
+        abTip: document.getElementById('seo-ab-tip'),
         outDesc: document.getElementById('seo-out-desc'),
+        descChars: document.getElementById('seo-desc-chars'),
         timestampsWrap: document.getElementById('seo-timestamps-wrap'),
         outTimestamps: document.getElementById('seo-out-timestamps'),
         totalDuration: document.getElementById('seo-total-duration'),
@@ -3668,14 +3819,15 @@ YÊU CẦU CHUYÊN SÂU NGHIÊM NGẶT (CHUẨN NGAY 1 LẦN TẠO, KHÔNG RÁC)
         outTags: document.getElementById('seo-out-tags'),
         tagChars: document.getElementById('seo-tag-chars'),
         btnGenAi: document.getElementById('btn-seo-gen-ai'),
+        btnCancelAi: document.getElementById('btn-seo-cancel-ai'),
         btnAiText: document.getElementById('btn-seo-ai-text')
       };
 
-      const SEO_SAMPLE_PLAYLIST = `Mưa Đêm Phố Nhỏ - 04:15
-Chiều Bến Sông Quê - 04:30
-Đêm Sài Gòn Rực Rỡ - 03:50
-Giọt Lệ Đài Trang - 04:20
-Duyên Phận Miền Tây - 04:45`;
+      const SEO_SAMPLE_PLAYLIST = `Mưa Đêm Phố Nhỏ
+Chiều Bến Sông Quê
+Đêm Sài Gòn Rực Rỡ
+Giọt Lệ Đài Trang
+Duyên Phận Miền Tây`;
 
       function saveSeoChannelPrefs() {
         try {
@@ -3779,6 +3931,8 @@ Duyên Phận Miền Tây - 04:45`;
         } else if (seoEl.channelUrl.value.trim() || seoEl.channelName.value.trim()) {
           seoEl.outDesc.value = ctaBlock;
         }
+        updateSeoMetaCounters();
+        updateSeoPreviewAndScore();
       }
 
       function parseDurationToSec(str) {
@@ -3802,9 +3956,14 @@ Duyên Phận Miền Tây - 04:45`;
         const raw = seoEl.tracklist.value.trim();
         if (!raw) return [];
         return raw.split('\n').map(line => line.trim()).filter(Boolean).map(line => {
-          const clean = line.replace(/^\d+[.)\-]\s*/, '');
-          const m = clean.match(/^(.*?)\s*[-–|]\s*(\d{1,2}:\d{2}(?::\d{2})?)$/);
-          if (m) {
+          // Strip leading track index (e.g. "01. ") or leading timestamp (e.g. "00:00 ")
+          let clean = line
+            .replace(/^\d+[.)\-]\s*/, '')
+            .replace(/^\d{1,2}:\d{2}(?::\d{2})?\s*[-–|:]?\s*/, '')
+            .trim();
+          // Extract & always strip any trailing time marker behind song title (- 04:15, (04:15), [04:15], or 04:15)
+          const m = clean.match(/^(.*?)\s*(?:[-–|]\s*|\(\s*|\[\s*|\s+)(\d{1,2}:\d{2}(?::\d{2})?)\s*[\)\]]?$/);
+          if (m && m[1].trim()) {
             return { title: m[1].trim(), sec: parseDurationToSec(m[2]) };
           }
           return { title: clean, sec: 240 };
@@ -3848,62 +4007,35 @@ Duyên Phận Miền Tây - 04:45`;
         seoEl.btnModeSingle.className = !isPlaylist
           ? 'py-1.5 px-3 rounded-lg text-xs font-semibold bg-amber-500 text-stone-950 transition'
           : 'py-1.5 px-3 rounded-lg text-xs font-semibold text-stone-400 hover:text-amber-200 transition';
+        updateSeoPreviewAndScore();
       }
 
-      function renderSeoTitles(items) {
-        seoState.titles = items;
-        seoEl.titlesList.innerHTML = '';
-        if (!items.length) {
-          seoEl.titlesList.innerHTML = '<p class="text-xs text-stone-400 text-center py-6">Chưa có tiêu đề. Hãy nhập tên bài hát hoặc danh sách rồi bấm Tạo SEO.</p>';
-          return;
+      function packTagsToLimit(candidates, maxChars = 490) {
+        const seen = new Set();
+        const unique = [];
+        for (const raw of candidates) {
+          const t = String(raw || '').replace(/,/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+          if (!t || t.length < 2 || seen.has(t)) continue;
+          seen.add(t);
+          unique.push(t);
         }
+        let tagStr = '';
+        for (const tg of unique) {
+          const next = tagStr ? `${tagStr}, ${tg}` : tg;
+          if (next.length > maxChars) continue;
+          tagStr = next;
+        }
+        return tagStr;
+      }
 
-        items.forEach((item, idx) => {
-          const upperTitle = String(item.title || '').toUpperCase().trim();
-          const len = upperTitle.length;
-          let lenBadgeClass = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
-          let lenNote = 'Độ dài vàng';
-          if (len > 95) {
-            lenBadgeClass = 'bg-rose-500/15 text-rose-300 border-rose-500/30';
-            lenNote = 'Hơi dài';
-          } else if (len > 75 || len < 50) {
-            lenBadgeClass = 'bg-amber-500/15 text-amber-300 border-amber-500/30';
-            lenNote = len < 50 ? 'Ngắn gọn' : 'Tốt';
-          }
+      function capHashtags(rawHashtagString, maxCount = 12) {
+        const tokens = (rawHashtagString || '').match(/#[^\s#]+/g) || [];
+        return Array.from(new Set(tokens)).slice(0, maxCount).join(' ');
+      }
 
-          const mobilePreview = upperTitle.length > 60 ? upperTitle.slice(0, 60) + '…' : upperTitle;
-
-          const card = document.createElement('div');
-          card.className = 'rounded-xl bg-[#110e17] border border-stone-800 hover:border-amber-500/35 p-3 space-y-2 transition';
-          card.innerHTML = `
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">${escapeHtml(item.prefix)}</span>
-                <span class="text-[11px] font-medium text-stone-400">${escapeHtml(item.label)}</span>
-              </div>
-              <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-mono border ${lenBadgeClass}">${len}/100 • ${lenNote}</span>
-                <button type="button" data-copy-idx="${idx}"
-                  class="seo-copy-title-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/15 hover:bg-amber-500 hover:text-stone-950 text-amber-300 transition">
-                  Copy
-                </button>
-              </div>
-            </div>
-            <div class="text-xs sm:text-sm font-bold text-amber-50 tracking-wide leading-snug select-all">${escapeHtml(upperTitle)}</div>
-            <div class="text-[11px] text-stone-400 truncate">
-              <span class="text-stone-500">Mobile (60 ký tự):</span> ${escapeHtml(mobilePreview)}
-            </div>
-          `;
-          seoEl.titlesList.appendChild(card);
-        });
-
-        seoEl.titlesList.querySelectorAll('.seo-copy-title-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            const idx = parseInt(btn.dataset.copyIdx, 10);
-            const t = seoState.titles[idx];
-            if (t) copyText((t.title || '').toUpperCase().trim(), `tiêu đề ${t.prefix}`);
-          });
-        });
+      function getPrimarySeoTitle() {
+        const item = seoState.titles[seoState.primaryTitleIndex] || seoState.titles[0];
+        return item ? String(item.title || '').toUpperCase().trim() : '';
       }
 
       function updateSeoMetaCounters() {
@@ -3918,17 +4050,236 @@ Duyên Phận Miền Tây - 04:45`;
         const tLen = seoEl.outTags.value.length;
         seoEl.tagChars.textContent = `${tLen} / 500`;
         seoEl.tagChars.className = tLen <= 500 ? 'text-emerald-400 font-mono' : 'text-rose-400 font-mono';
+
+        if (seoEl.descChars) {
+          const dLen = seoEl.outDesc.value.length;
+          seoEl.descChars.textContent = `${dLen} / 5000`;
+          seoEl.descChars.className = dLen <= 5000 ? 'text-emerald-400 font-mono' : 'text-rose-400 font-mono';
+        }
       }
 
-      function capHashtags(rawHashtagString, maxCount = 12) {
-        const tokens = (rawHashtagString || '').match(/#[^\s#]+/g) || [];
-        return Array.from(new Set(tokens)).slice(0, maxCount).join(' ');
+      function updateSeoPreviewAndScore() {
+        const primaryTitle = getPrimarySeoTitle();
+        const desc = seoEl.outDesc.value.trim();
+        const tags = seoEl.outTags.value.trim();
+        const hashtags = seoEl.outHashtags.value.trim();
+        const thumb = seoEl.outThumb.value.trim();
+        const pinned = seoEl.outPinned.value.trim();
+        const channel = seoEl.channelName.value.trim() || 'Kênh của bạn';
+
+        // Update Live YouTube Search / Mobile Feed Preview
+        if (seoEl.previewThumbText) {
+          seoEl.previewThumbText.textContent = thumb || 'LK NHẠC HOT 2026';
+        }
+        if (seoEl.previewDuration) {
+          seoEl.previewDuration.textContent = seoState.mode === 'playlist'
+            ? (seoEl.totalDuration.textContent || '20:00')
+            : '04:15';
+        }
+        if (seoEl.previewTitle) {
+          seoEl.previewTitle.textContent = primaryTitle || 'CHƯA CÓ TIÊU ĐỀ — HÃY TẠO SEO ĐỂ XEM TRƯỚC';
+        }
+        if (seoEl.previewChannel) {
+          seoEl.previewChannel.textContent = channel;
+        }
+        if (seoEl.previewSnippet) {
+          const firstLines = desc.split('\n').map(l => l.trim()).filter(l => l && !/^━/.test(l)).slice(0, 2).join(' — ');
+          seoEl.previewSnippet.textContent = firstLines || '2 dòng đầu mô tả (140 ký tự vàng) sẽ hiển thị tại đây...';
+        }
+
+        // Compute Real 0-100 SEO Score
+        const audits = [];
+        let score = 0;
+
+        // 1. Title (30 pts)
+        let titlePts = 0;
+        if (primaryTitle) {
+          titlePts += 12;
+          if (primaryTitle.length >= 52 && primaryTitle.length <= 82) titlePts += 10;
+          else if (primaryTitle.length >= 40 && primaryTitle.length <= 95) titlePts += 6;
+          const focus = (seoEl.focusKeyword.value.trim() || seoEl.genre.value.trim()).toLowerCase();
+          if (!focus || removeDiacritics(primaryTitle.toLowerCase()).includes(removeDiacritics(focus))) {
+            titlePts += 8;
+          } else {
+            titlePts += 4;
+          }
+        }
+        score += titlePts;
+        audits.push({ label: `Tiêu đề ${titlePts}/30`, ok: titlePts >= 24 });
+
+        // 2. Description (25 pts)
+        let descPts = 0;
+        if (desc.length >= 300) descPts += 12;
+        else if (desc.length >= 120) descPts += 6;
+        const first200 = removeDiacritics(desc.slice(0, 220).toLowerCase());
+        const genreKw = removeDiacritics((seoEl.genre.value.trim() || 'nhac').toLowerCase());
+        if (first200 && (!genreKw || first200.includes(genreKw.split(' ')[0]))) descPts += 7;
+        const hasChapters = seoState.mode === 'single' || (/00:00/.test(desc) && parseTracklist().length >= 3);
+        if (hasChapters && desc) descPts += 6;
+        score += descPts;
+        audits.push({ label: `Mô tả & Chapters ${descPts}/25`, ok: descPts >= 19 });
+
+        // 3. Tags (20 pts)
+        let tagPts = 0;
+        const tagLen = tags.length;
+        const tagCount = tags ? tags.split(',').filter(s => s.trim()).length : 0;
+        if (tagLen >= 300 && tagLen <= 500) tagPts += 14;
+        else if (tagLen >= 150 && tagLen <= 500) tagPts += 9;
+        else if (tagLen > 0 && tagLen <= 500) tagPts += 4;
+        if (tagCount >= 10) tagPts += 6;
+        else if (tagCount >= 5) tagPts += 3;
+        score += tagPts;
+        audits.push({ label: `Tags ${tagPts}/20`, ok: tagPts >= 16 });
+
+        // 4. Hashtags (15 pts)
+        let hashPts = 0;
+        const hCount = (hashtags.match(/#[^\s#]+/g) || []).length;
+        if (hCount >= 4 && hCount <= 12) hashPts = 15;
+        else if (hCount >= 1 && hCount <= 15) hashPts = 10;
+        score += hashPts;
+        audits.push({ label: `Hashtag ${hashPts}/15`, ok: hashPts >= 12 });
+
+        // 5. CTR Assets (10 pts)
+        let ctrPts = 0;
+        if (thumb) ctrPts += 4;
+        if (pinned) ctrPts += 3;
+        if (seoEl.channelUrl.value.trim()) ctrPts += 3;
+        score += ctrPts;
+        audits.push({ label: `CTR & Kênh ${ctrPts}/10`, ok: ctrPts >= 7 });
+
+        if (seoEl.scoreValue) {
+          seoEl.scoreValue.textContent = String(score);
+          seoEl.scoreValue.className = score >= 85 ? 'text-emerald-400' : (score >= 60 ? 'text-amber-300' : 'text-rose-400');
+        }
+        if (seoEl.scoreBar) {
+          seoEl.scoreBar.style.width = `${score}%`;
+        }
+        if (seoEl.scoreVerdict) {
+          if (!primaryTitle && !desc) {
+            seoEl.scoreVerdict.textContent = 'Nhập bài hát và bấm Tạo SEO để kiểm tra độ chuẩn tìm kiếm & CTR.';
+          } else if (score >= 90) {
+            seoEl.scoreVerdict.textContent = 'Xuất sắc! Bộ SEO đạt chuẩn tối đa thuật toán Search, Suggested & CTR.';
+          } else if (score >= 70) {
+            seoEl.scoreVerdict.textContent = 'Tốt! Thêm Link kênh hoặc ≥3 bài để đạt điểm SEO 95–100.';
+          } else {
+            seoEl.scoreVerdict.textContent = 'Cần bổ sung thêm Từ khóa, Mô tả hoặc Hashtag để tối ưu đề xuất.';
+          }
+        }
+        if (seoEl.auditPills) {
+          seoEl.auditPills.innerHTML = audits.map(a =>
+            `<span class="px-2 py-0.5 rounded-full border ${a.ok ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' : 'bg-stone-800/80 text-stone-400 border-stone-700'}">${a.ok ? '✓' : '•'} ${escapeHtml(a.label)}</span>`
+          ).join('');
+        }
+      }
+
+      function renderSeoTitles(items) {
+        seoState.titles = items;
+        if (seoState.primaryTitleIndex >= items.length) seoState.primaryTitleIndex = 0;
+        if (seoEl.titlesCount) seoEl.titlesCount.textContent = `${items.length} mẫu`;
+        seoEl.titlesList.innerHTML = '';
+        if (!items.length) {
+          seoEl.titlesList.innerHTML = '<p class="text-xs text-stone-400 text-center py-6">Chưa có tiêu đề. Hãy nhập tên bài hát hoặc danh sách rồi bấm Tạo SEO.</p>';
+          updateSeoPreviewAndScore();
+          return;
+        }
+
+        items.forEach((item, idx) => {
+          const upperTitle = String(item.title || '').toUpperCase().trim();
+          const len = upperTitle.length;
+          const isPrimary = idx === seoState.primaryTitleIndex;
+          let lenBadgeClass = 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+          let lenNote = 'Độ dài vàng';
+          if (len > 95) {
+            lenBadgeClass = 'bg-rose-500/15 text-rose-300 border-rose-500/30';
+            lenNote = 'Hơi dài';
+          } else if (len > 78 || len < 50) {
+            lenBadgeClass = 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+            lenNote = len < 50 ? 'Ngắn gọn' : 'Tốt';
+          }
+
+          const mobilePreview = upperTitle.length > 60 ? upperTitle.slice(0, 60) + '…' : upperTitle;
+
+          const card = document.createElement('div');
+          card.className = `rounded-xl bg-[#110e17] border p-3 space-y-2 transition ${isPrimary ? 'border-amber-400/70 ring-1 ring-amber-400/30' : 'border-stone-800 hover:border-amber-500/35'}`;
+          card.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">${escapeHtml(item.prefix)}</span>
+                <span class="text-[11px] font-medium text-stone-400">${escapeHtml(item.label)}</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-mono border ${lenBadgeClass}">${len}/100 • ${lenNote}</span>
+                <button type="button" data-use-idx="${idx}"
+                  class="seo-use-title-btn px-2 py-1 rounded-lg text-[11px] font-semibold transition ${isPrimary ? 'bg-emerald-500 text-stone-950' : 'bg-[#211b2c] hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'}">
+                  ${isPrimary ? '★ Đang chọn' : 'Đặt làm chính'}
+                </button>
+                <button type="button" data-copy-idx="${idx}"
+                  class="seo-copy-title-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-500/15 hover:bg-amber-500 hover:text-stone-950 text-amber-300 transition">
+                  Copy
+                </button>
+              </div>
+            </div>
+            <div class="text-xs sm:text-sm font-bold text-amber-50 tracking-wide leading-snug select-all">${escapeHtml(upperTitle)}</div>
+            <div class="text-[11px] text-stone-400 truncate">
+              <span class="text-stone-500">Mobile (60 ký tự):</span> ${escapeHtml(mobilePreview)}
+            </div>
+          `;
+          seoEl.titlesList.appendChild(card);
+        });
+
+        seoEl.titlesList.querySelectorAll('.seo-use-title-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = parseInt(btn.dataset.useIdx, 10);
+            seoState.primaryTitleIndex = idx;
+            const chosen = getPrimarySeoTitle();
+            if (chosen && seoEl.outDesc.value.trim()) {
+              const lines = seoEl.outDesc.value.split('\n');
+              if (lines[0] && lines[0].startsWith('🔥')) {
+                lines[0] = `🔥 ${chosen}`;
+                seoEl.outDesc.value = lines.join('\n');
+              }
+            }
+            renderSeoTitles(seoState.titles);
+            showToast('Đã đặt làm tiêu đề chính & đồng bộ vào Mô tả!', 'info');
+          });
+        });
+
+        seoEl.titlesList.querySelectorAll('.seo-copy-title-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = parseInt(btn.dataset.copyIdx, 10);
+            const t = seoState.titles[idx];
+            if (t) copyText((t.title || '').toUpperCase().trim(), `tiêu đề ${t.prefix}`);
+          });
+        });
+
+        updateSeoPreviewAndScore();
+      }
+
+      function buildSeoDescription({ leadTitle, hookIntro, refSongs, genreRaw, focusKw, contextsArr, lyricHook, tsLines, topHashtags }) {
+        const parts = [
+          `🔥 ${leadTitle}`,
+          '',
+          hookIntro || `🎧 Thưởng thức ${seoState.mode === 'playlist' ? 'tuyển tập' : 'ca khúc'} ${genreRaw || 'âm nhạc chọn lọc'}${focusKw ? ` — ${focusKw}` : ''} nổi bật với ${refSongs.slice(0, 3).join(', ')}${contextsArr.length ? ` • Phù hợp nghe khi ${contextsArr.join(', ').toLowerCase()}` : ''}.`
+        ];
+        if (lyricHook) {
+          parts.push('', `🎵 Trích đoạn lời hát nổi bật: "${lyricHook}"`);
+        }
+        parts.push('', buildChannelCtaBlock());
+        if (seoState.mode === 'playlist' && tsLines.length) {
+          parts.push('', '⏱️ DANH SÁCH BÀI HÁT (TIMESTAMPS):', ...tsLines);
+        }
+        if (topHashtags.length) {
+          parts.push('', topHashtags.slice(0, 5).join(' '));
+        }
+        return parts.join('\n');
       }
 
       function generateSeoOffline(silent = false) {
         const isPlaylist = seoState.mode === 'playlist';
         const tracks = isPlaylist ? parseTracklist() : [];
         const singleName = seoEl.singleTitle.value.trim();
+        const artist = seoEl.artist ? seoEl.artist.value.trim() : '';
+        const lyricHook = seoEl.lyricHook ? seoEl.lyricHook.value.trim() : '';
 
         const refSongs = isPlaylist
           ? tracks.map(t => t.title)
@@ -3939,57 +4290,75 @@ Duyên Phận Miền Tây - 04:45`;
           return;
         }
 
-        const genre = (seoEl.genre.value.trim() || 'NHẠC VIỆT REMIX').toUpperCase();
+        const genreRaw = seoEl.genre.value.trim() || 'Nhạc Việt Remix';
+        const genre = genreRaw.toUpperCase();
+        const focusKwRaw = seoEl.focusKeyword.value.trim();
+        const focusKw = (focusKwRaw || genreRaw).toUpperCase();
+        const yearTag = seoEl.yearTag ? seoEl.yearTag.value.trim().toUpperCase() : '2026';
         const channel = seoEl.channelName.value.trim();
         const trendsArr = Array.from(seoState.selectedTrends);
+        const contextsArr = Array.from(seoState.selectedContexts);
         const mainTrend = trendsArr[0] || 'HOT TREND 2026';
         const secondTrend = trendsArr[1] || 'NGHE LÀ NGHIỆN';
+        const mainCtx = contextsArr[0] || '';
         const song1 = (refSongs[0] || 'CA KHÚC HOT').toUpperCase();
         const song2 = (refSongs[1] || '').toUpperCase();
         const songPair = song2 ? `${song1}, ${song2}` : song1;
         const countLabel = isPlaylist ? Math.max(tracks.length, 10) : 10;
         const chanSuffix = channel ? ` | ${channel.toUpperCase()}` : '';
+        const yearSuffix = yearTag ? ` ${yearTag}` : '';
+        const artistTag = artist ? ` (${artist.toUpperCase()})` : '';
 
         const allGenerated = [
           {
             prefix: 'LK',
-            label: 'Liên Khúc Bắt Tai • Tham chiếu bài chính',
-            title: `LK ${genre}: ${songPair} | ${mainTrend}${chanSuffix}`
+            label: 'Search-First • Từ khóa đầu + Tham chiếu bài',
+            title: `LK ${focusKw}${yearSuffix}: ${songPair} | ${mainTrend}`
           },
           {
             prefix: 'LK',
-            label: 'Biến thể LK Ngắn Gọn (Độ dài vàng Mobile)',
-            title: `LK ${songPair} - ${genre} ${secondTrend}`
+            label: 'Độ dài vàng Mobile (60–75 ký tự)',
+            title: `LK ${songPair} - ${genre} ${secondTrend}${yearSuffix}`
           },
           {
             prefix: 'BXH',
-            label: 'Bảng Xếp Hạng Triệu View • Kéo Đề Xuất',
-            title: `BXH ${genre} 2026: ${song1} & NHỮNG BÀI HÁT ${secondTrend}${chanSuffix}`
+            label: 'Authority BXH • Kéo đề xuất trang chủ',
+            title: `BXH ${focusKw}${yearSuffix}: ${song1} & NHỮNG BÀI HÁT ${secondTrend}`
           },
           {
             prefix: 'BXH',
-            label: 'Biến thể BXH TikTok Viral',
-            title: `BXH NHẠC ${genre} GÂY NGHIỆN: ${song1} | ${mainTrend}`
+            label: 'BXH TikTok Viral CTR cao',
+            title: `BXH NHẠC ${genre} GÂY NGHIỆN: ${song1}${artistTag} | ${mainTrend}`
           },
           {
             prefix: 'TOP',
-            label: 'Top List Chuẩn Tìm Kiếm YouTube Search',
-            title: `TOP ${countLabel} BÀI ${genre} HAY NHẤT: ${songPair} | ${mainTrend}`
+            label: 'Top List Chuẩn YouTube Search',
+            title: `TOP ${countLabel} BÀI ${focusKw} HAY NHẤT${yearSuffix}: ${songPair}`
           },
           {
             prefix: 'TOP',
-            label: 'Biến thể TOP Viral Nghe Là Nghiện',
-            title: `TOP ${countLabel} ${genre} TRIỆU VIEW: ${song1} - ${secondTrend}${chanSuffix}`
+            label: 'Top Viral Theo Ngữ Cảnh Nghe',
+            title: `TOP ${countLabel} ${genre} ${mainCtx || 'NGHE LÀ NGHIỆN'}${yearSuffix} | ${song1}`
           },
           {
             prefix: 'LIÊN KHÚC',
-            label: 'Liên Khúc Đầy Đủ • Tối ưu SEO Ngách',
-            title: `LIÊN KHÚC ${genre} CỰC HAY - ${songPair} (${mainTrend})${chanSuffix}`
+            label: 'Liên Khúc Đầy Đủ • SEO Từ Khóa Dài',
+            title: `LIÊN KHÚC ${focusKw} CỰC HAY - ${songPair} (${mainTrend})`
           },
           {
-            prefix: 'LIÊN KHÚC',
-            label: 'Biến thể Liên Khúc Tuyển Chọn Hay Nhất',
-            title: `LIÊN KHÚC ${song1} & ${genre} NGHE LÀ NGHIỆN${chanSuffix}`
+            prefix: 'NONSTOP',
+            label: 'Nonstop / Mixset Cày View Liên Tục',
+            title: `NONSTOP ${genre}${yearSuffix}: ${songPair} | ${mainCtx || mainTrend}${chanSuffix}`
+          },
+          {
+            prefix: 'TUYỂN TẬP',
+            label: 'Tuyển Tập Chọn Lọc • Giữ Watch Time',
+            title: `TUYỂN TẬP ${focusKw} HAY NHẤT${yearSuffix}: ${song1}${artistTag} | ${secondTrend}`
+          },
+          {
+            prefix: 'NHẠC',
+            label: 'Chuẩn Bài Lẻ / Khớp Câu Tìm Kiếm Tự Nhiên',
+            title: `NHẠC ${genre}: ${song1}${artistTag} - ${mainCtx || mainTrend}${yearSuffix}`
           }
         ];
 
@@ -3997,12 +4366,14 @@ Duyên Phận Miền Tây - 04:45`;
           ? allGenerated
           : allGenerated.filter(item => item.prefix === seoState.prefix);
 
-        renderSeoTitles(filteredTitles);
+        seoState.primaryTitleIndex = 0;
+        seoEl.abTip.classList.add('hidden');
 
         // Thumbnail Hook & Pinned Comment
-        seoEl.outThumb.value = `${seoState.prefix === 'ALL' ? 'LK' : seoState.prefix} ${genre} • ${mainTrend.split(' ').slice(0, 3).join(' ')}`.toUpperCase();
+        const thumbPrefix = seoState.prefix === 'ALL' ? 'LK' : seoState.prefix;
+        seoEl.outThumb.value = `${thumbPrefix} ${focusKw.split(' ').slice(0, 3).join(' ')}${yearSuffix}`.trim().toUpperCase();
         const normUrl = normalizeYoutubeUrl(seoEl.channelUrl.value);
-        seoEl.outPinned.value = `Bạn thích nhất bài nào trong danh sách này? Bình luận bên dưới nhé! ❤️${normUrl ? ' Đăng ký kênh tại: ' + buildSubscribeUrl(normUrl) : ''}`;
+        seoEl.outPinned.value = `Bạn ấn tượng nhất với ${isPlaylist ? 'ca khúc nào trong liên khúc' : 'câu hát nào trong bài'} này? Bình luận ${isPlaylist ? 'mốc thời gian bạn thích ' : ''}bên dưới nhé! ❤️${normUrl ? ' Đăng ký kênh: ' + buildSubscribeUrl(normUrl) : ''}`;
 
         // Timestamps
         let tsLines = [];
@@ -4013,58 +4384,62 @@ Duyên Phận Miền Tây - 04:45`;
           seoEl.totalDuration.textContent = tsData.totalFormatted;
         }
 
-        // Description with Like / Subscribe / Share CTA + Auto-generated Channel Link
-        const leadTitle = (filteredTitles[0] ? filteredTitles[0].title : allGenerated[0].title).toUpperCase();
-        const descParts = [
-          `🔥 ${leadTitle}`,
-          '',
-          `🎧 Thưởng thức tuyển tập ${seoEl.genre.value.trim() || 'âm nhạc chọn lọc'} nổi bật với ${refSongs.slice(0, 3).join(', ')}${refSongs.length > 3 ? ' và nhiều ca khúc hay nhất 2026' : ''}.`,
-          '',
-          buildChannelCtaBlock()
-        ];
-        if (isPlaylist && tsLines.length) {
-          descParts.push('', '⏱️ DANH SÁCH BÀI HÁT (TIMESTAMPS):', ...tsLines);
-        }
-        seoEl.outDesc.value = descParts.join('\n');
-
-        // Hashtags (capped strictly <= 12 to obey YouTube 15-hashtag limit)
+        // Hashtags (capped strictly <= 10 for peak YouTube SEO)
         const rawTags = [
-          'NhacHay2026', 'TopTrending', 'YouTubeMusic', 'LienKhuc',
-          toHashtagToken(seoEl.genre.value || 'NhacViet'),
-          ...refSongs.slice(0, 4).map(s => toHashtagToken(s)),
-          ...trendsArr.slice(0, 3).map(t => toHashtagToken(t)),
+          toHashtagToken(focusKwRaw || genreRaw || 'NhacViet'),
+          'NhacHay2026', 'TopTrending', 'YouTubeMusic',
+          isPlaylist ? 'LienKhuc' : 'OfficialAudio',
+          ...refSongs.slice(0, 3).map(s => toHashtagToken(s)),
+          ...contextsArr.slice(0, 2).map(c => toHashtagToken(c)),
+          ...trendsArr.slice(0, 2).map(t => toHashtagToken(t)),
           channel ? toHashtagToken(channel) : ''
         ].filter(Boolean);
-        const uniqueHashtags = Array.from(new Set(rawTags)).slice(0, 12).map(t => '#' + t);
+        const uniqueHashtags = Array.from(new Set(rawTags)).slice(0, 10).map(t => '#' + t);
         seoEl.outHashtags.value = uniqueHashtags.join(' ');
 
-        // YouTube Tags (capped <= 480 chars)
+        // Description
+        const leadTitle = (filteredTitles[0] ? filteredTitles[0].title : allGenerated[0].title).toUpperCase();
+        seoEl.outDesc.value = buildSeoDescription({
+          leadTitle,
+          refSongs,
+          genreRaw,
+          focusKw: focusKwRaw,
+          contextsArr,
+          lyricHook,
+          tsLines,
+          topHashtags: uniqueHashtags
+        });
+
+        // Greedy 500-char Tag Packing (Có dấu + Không dấu + Context + Long-tail)
+        const gLower = genreRaw.toLowerCase();
+        const fLower = (focusKwRaw || genreRaw).toLowerCase();
         const tagCandidates = [
-          `lk ${seoEl.genre.value.trim().toLowerCase()}`,
-          `bxh ${seoEl.genre.value.trim().toLowerCase()} 2026`,
-          `top ${seoEl.genre.value.trim().toLowerCase()} hay nhat`,
-          `lien khuc ${seoEl.genre.value.trim().toLowerCase()}`,
+          fLower,
+          removeDiacritics(fLower),
+          gLower,
+          removeDiacritics(gLower),
+          `lk ${gLower}`,
+          `lien khuc ${gLower}`,
+          `bxh ${gLower} ${yearTag ? yearTag.toLowerCase() : '2026'}`,
+          `top ${gLower} hay nhat`,
           ...refSongs.map(s => s.toLowerCase()),
           ...refSongs.map(s => removeDiacritics(s).toLowerCase()),
+          ...contextsArr.map(c => c.toLowerCase()),
+          ...contextsArr.map(c => removeDiacritics(c).toLowerCase()),
           ...trendsArr.map(t => t.toLowerCase()),
+          artist ? artist.toLowerCase() : '',
           'nhac hot tiktok 2026',
           'nhac nghe la nghien',
           'nhac tuyen chon hay nhat',
           channel ? channel.toLowerCase() : ''
-        ].filter(Boolean);
+        ];
+        seoEl.outTags.value = packTagsToLimit(tagCandidates, 490);
 
-        const uniqueTags = Array.from(new Set(tagCandidates));
-        let tagStr = '';
-        for (const tg of uniqueTags) {
-          const next = tagStr ? `${tagStr}, ${tg}` : tg;
-          if (next.length > 480) break;
-          tagStr = next;
-        }
-        seoEl.outTags.value = tagStr;
         updateSeoMetaCounters();
+        renderSeoTitles(filteredTitles);
 
         if (!silent) {
-          showToast('Đã tạo trọn bộ Tiêu đề CHỮ HOA, Thumbnail, Mô tả, Hashtag & Thẻ Tag!', 'success');
+          showToast('Đã tạo trọn bộ SEO Pro (Điểm SEO, Xem trước, 10 Tiêu đề, Tags ≤500)!', 'success');
         }
       }
 
@@ -4087,27 +4462,37 @@ Duyên Phận Miền Tây - 04:45`;
         setBusy(true, 'Đang phân tích SEO AI...');
         seoEl.btnAiText.textContent = 'Đang phân tích SEO AI...';
         try {
+          const focusKw = seoEl.focusKeyword.value.trim();
+          const yearTag = seoEl.yearTag ? seoEl.yearTag.value : '2026';
+          const contextsArr = Array.from(seoState.selectedContexts);
+          const artist = seoEl.artist ? seoEl.artist.value.trim() : '';
+          const lyricHook = seoEl.lyricHook ? seoEl.lyricHook.value.trim() : '';
           const prefixRule = seoState.prefix === 'ALL'
-            ? 'Tạo đúng 6 tiêu đề bắt đầu bằng các tiền tố: LK, BXH, TOP, LIÊN KHÚC (mỗi loại ít nhất 1 tiêu đề).'
-            : `Tạo 5 biến thể tiêu đề ĐỀU PHẢI bắt đầu chính xác bằng tiền tố "${seoState.prefix}".`;
+            ? 'Tạo đúng 8 tiêu đề đa dạng tiền tố: LK, BXH, TOP, LIÊN KHÚC, NONSTOP, TUYỂN TẬP (tập trung tỷ lệ click CTR cực cao và chuẩn Search).'
+            : `Tạo 6 biến thể tiêu đề ĐỀU PHẢI bắt đầu chính xác bằng tiền tố "${seoState.prefix}".`;
 
-          const prompt = `Bạn là chuyên gia SEO YouTube Âm Nhạc Việt Nam 2026.
-Hãy tạo bộ SEO YouTube bùng nổ dựa trên dữ liệu sau:
+          const sys = 'Bạn là Chuyên gia Tăng Trưởng & Thuật Toán SEO YouTube Âm Nhạc hàng đầu Việt Nam. Luôn trả đúng JSON theo schema, ưu tiên từ khóa đứng đầu tiêu đề và trong 200 ký tự đầu mô tả.';
+          const prompt = `Hãy phân tích và tạo bộ SEO YouTube đạt điểm 95-100/100 dựa trên dữ liệu:
 - Chế độ: ${isPlaylist ? 'Playlist / Liên Khúc nhiều bài' : 'Bài lẻ (Single Track)'}
 - Danh sách / Tên bài tham chiếu: ${refSongs.join(' | ')}
-- Thể loại: ${seoEl.genre.value.trim() || 'Nhạc Việt'}
-- Tên kênh / Producer: ${seoEl.channelName.value.trim() || '(Không có)'}
-- Link kênh: ${seoEl.channelUrl.value.trim() || '(Không có)'}
+- Thể loại nhạc: ${seoEl.genre.value.trim() || 'Nhạc Việt'}
+- Từ khóa SEO chính: ${focusKw || '(Tự rút trích từ thể loại & tên bài)'}
+- Nhãn năm: ${yearTag || 'Không bắt buộc'}
+- Ngữ cảnh nghe nhạc mục tiêu: ${contextsArr.join(', ') || 'Nghe thư giãn / Thịnh hành'}
+- Ca sĩ / Phiên bản: ${artist || '(Không có)'}
+- Câu hát đinh (Lyric Hook): ${lyricHook || '(Không có)'}
+- Tên kênh: ${seoEl.channelName.value.trim() || '(Không có)'}
 - Hậu tố Trend ưu tiên: ${Array.from(seoState.selectedTrends).join(', ') || 'TIKTOK HOT TREND 2026'}
 
-YÊU CẦU BẮT BUỘC:
+YÊU CẦU NGHIÊM NGẶT:
 1. ${prefixRule}
-2. TẤT CẢ tiêu đề trong mảng "titles" PHẢI VIẾT CHỮ IN HOA 100%, tự động lấy tên bài hát người dùng nhập làm từ khóa trung tâm, tối ưu 60-85 ký tự.
-3. "thumbnail_text": Cụm chữ cực ngắn 3-6 từ IN HOA để in lên ảnh Thumbnail thu hút click.
-4. "pinned_comment": 1 câu bình luận ghim thân thiện, gợi người nghe chọn bài hay nhất để tăng tương tác.
-5. "description": Mô tả YouTube chuẩn SEO hấp dẫn tiếng Việt (chèn tự nhiên tên bài hát và lời kêu gọi đăng ký).
-6. "hashtags": Chuỗi 6-10 hashtag (tối đa 12 thẻ, TUYỆT ĐỐI KHÔNG QUÁ 15 vì YouTube sẽ bỏ qua hết) viết liền bắt đầu bằng dấu #.
-7. "tags": Chuỗi từ khóa thẻ YouTube phân cách bởi dấu phẩy (gồm cả có dấu và không dấu, tổng độ dài dưới 470 ký tự).`;
+2. TẤT CẢ tiêu đề trong "titles" PHẢI VIẾT 100% CHỮ IN HOA, đặt từ khóa tìm kiếm chính ở nửa đầu, độ dài vàng 58–78 ký tự (không vượt 90 ký tự).
+3. "thumbnail_text": Đúng 3–5 từ IN HOA cực ngắn, tương phản cảm xúc mạnh để đặt lên ảnh Thumbnail.
+4. "pinned_comment": 1 bình luận ghim thông minh kích thích người xem trả lời + chọn bài yêu thích.
+5. "hook_intro": Đoạn mở đầu 160–220 ký tự giàu từ khóa chính (hiển thị ngay trên "Xem thêm" của YouTube Search).
+6. "hashtags": 6–10 hashtag chất lượng cao (tối đa 12, tuyệt đối không quá 15).
+7. "tags": Danh sách từ khóa phân cách bằng dấu phẩy gồm từ khóa chính + tên bài (CẢ CÓ DẤU VÀ KHÔNG DẤU) + từ khóa ngữ cảnh dài, tổng độ dài 400–485 ký tự.
+8. "ab_test_tip": 1 câu ngắn gợi ý cách thiết kế màu sắc/ảnh Thumbnail để thắng A/B Testing CTR.`;
 
           const schema = {
             type: 'OBJECT',
@@ -4126,37 +4511,62 @@ YÊU CẦU BẮT BUỘC:
               },
               thumbnail_text: { type: 'STRING' },
               pinned_comment: { type: 'STRING' },
-              description: { type: 'STRING' },
+              hook_intro: { type: 'STRING' },
               hashtags: { type: 'STRING' },
-              tags: { type: 'STRING' }
+              tags: { type: 'STRING' },
+              ab_test_tip: { type: 'STRING' }
             },
-            required: ['titles', 'thumbnail_text', 'pinned_comment', 'description', 'hashtags', 'tags']
+            required: ['titles', 'thumbnail_text', 'pinned_comment', 'hook_intro', 'hashtags', 'tags', 'ab_test_tip']
           };
 
-          const result = await callGeminiJSON(prompt, schema);
-          renderSeoTitles(result.titles || []);
+          const result = await callGeminiJSON(prompt, schema, sys);
+          seoState.primaryTitleIndex = 0;
           seoEl.outThumb.value = (result.thumbnail_text || '').toUpperCase();
           seoEl.outPinned.value = result.pinned_comment || '';
 
-          let descText = (result.description || '').trim();
-          descText += `\n\n${buildChannelCtaBlock()}`;
-          if (isPlaylist && tracks.length) {
-            const tsData = buildTrackTimestamps(tracks);
-            seoEl.outTimestamps.value = tsData.lines.join('\n');
-            seoEl.totalDuration.textContent = tsData.totalFormatted;
-            descText += `\n\n⏱️ DANH SÁCH BÀI HÁT (TIMESTAMPS):\n${tsData.lines.join('\n')}`;
+          if (result.ab_test_tip) {
+            seoEl.abTip.textContent = `💡 Mẹo A/B CTR từ AI: ${result.ab_test_tip}`;
+            seoEl.abTip.classList.remove('hidden');
+          } else {
+            seoEl.abTip.classList.add('hidden');
           }
 
-          seoEl.outDesc.value = descText;
-          seoEl.outHashtags.value = capHashtags(result.hashtags || '', 12);
-          seoEl.outTags.value = (result.tags || '').slice(0, 495);
+          let tsLines = [];
+          if (isPlaylist && tracks.length) {
+            const tsData = buildTrackTimestamps(tracks);
+            tsLines = tsData.lines;
+            seoEl.outTimestamps.value = tsLines.join('\n');
+            seoEl.totalDuration.textContent = tsData.totalFormatted;
+          }
+
+          const cappedHashStr = capHashtags(result.hashtags || '', 10);
+          seoEl.outHashtags.value = cappedHashStr;
+          const topHashArr = cappedHashStr ? cappedHashStr.split(' ') : [];
+
+          const leadTitle = (result.titles && result.titles[0] ? result.titles[0].title : refSongs[0]).toUpperCase();
+          seoEl.outDesc.value = buildSeoDescription({
+            leadTitle,
+            hookIntro: (result.hook_intro || '').trim(),
+            refSongs,
+            genreRaw: seoEl.genre.value.trim(),
+            focusKw,
+            contextsArr,
+            lyricHook,
+            tsLines,
+            topHashtags: topHashArr
+          });
+
+          const aiTags = (result.tags || '').split(',').map(s => s.trim()).filter(Boolean);
+          seoEl.outTags.value = packTagsToLimit(aiTags, 490);
+
           updateSeoMetaCounters();
-          showToast('Gemini AI đã tạo xong trọn bộ SEO YouTube Hot!', 'success');
+          renderSeoTitles(result.titles || []);
+          showToast('Gemini AI đã hoàn tất bộ SEO Pro chuẩn thuật toán!', 'success');
         } catch (err) {
           showToast('Lỗi Gemini SEO: ' + err.message, 'error');
         } finally {
           setBusy(false);
-          seoEl.btnAiText.textContent = 'Tạo SEO Hot (Gemini AI)';
+          seoEl.btnAiText.textContent = 'Tạo SEO Đỉnh Cao (AI)';
         }
       }
 
@@ -4168,8 +4578,13 @@ YÊU CẦU BẮT BUỘC:
       seoEl.btnModeSingle.addEventListener('click', () => setSeoMode('single'));
 
       seoEl.tracklist.addEventListener('input', updateTrackCountUI);
-      seoEl.outHashtags.addEventListener('input', updateSeoMetaCounters);
-      seoEl.outTags.addEventListener('input', updateSeoMetaCounters);
+      [seoEl.outDesc, seoEl.outHashtags, seoEl.outTags, seoEl.outThumb, seoEl.outPinned].forEach(inp => {
+        if (!inp) return;
+        inp.addEventListener('input', () => {
+          updateSeoMetaCounters();
+          updateSeoPreviewAndScore();
+        });
+      });
 
       document.getElementById('btn-seo-sample-list').addEventListener('click', () => {
         seoEl.tracklist.value = SEO_SAMPLE_PLAYLIST;
@@ -4186,16 +4601,29 @@ YÊU CẦU BẮT BUỘC:
       document.getElementById('btn-seo-pull-studio').addEventListener('click', () => {
         const abcMatch = el.abcEditor.value.match(/^T\s*:\s*(.+)$/m);
         const titleFromStudio = el.inputSongTitle.value.trim() || (abcMatch ? abcMatch[1].trim() : 'Mưa Đêm Phố Nhỏ');
-        seoEl.genre.value = el.selectGenre.value.replace(/\s*\([^)]*\)/g, '').trim();
+        const cleanGenre = el.selectGenre.value.replace(/\s*\([^)]*\)/g, '').trim();
+        seoEl.genre.value = cleanGenre;
+        if (!seoEl.focusKeyword.value.trim()) seoEl.focusKeyword.value = cleanGenre.toLowerCase();
+
+        // Extract first 2 non-metatag lyric lines for lyric search optimization
+        const lyricSource = el.sunoLyrics.value.trim() || el.inputLyrics.value.trim();
+        const pureLines = stripChordsFromText(lyricSource)
+          .split('\n')
+          .map(l => l.trim())
+          .filter(l => l && !/^\[.*\]$/.test(l));
+        if (pureLines.length && seoEl.lyricHook) {
+          seoEl.lyricHook.value = pureLines.slice(0, 2).join(' ');
+        }
+
         if (seoState.mode === 'single') {
           seoEl.singleTitle.value = titleFromStudio;
         } else {
           const cur = seoEl.tracklist.value.trim();
-          seoEl.tracklist.value = cur ? `${titleFromStudio} - 04:15\n${cur}` : `${titleFromStudio} - 04:15`;
+          seoEl.tracklist.value = cur ? `${titleFromStudio}\n${cur}` : titleFromStudio;
           updateTrackCountUI();
         }
         generateSeoOffline(true);
-        showToast(`Đã lấy bài "${titleFromStudio}" từ tab Sáng tác!`, 'success');
+        showToast(`Đã lấy "${titleFromStudio}" + lời đinh từ tab Sáng tác!`, 'success');
       });
 
       document.querySelectorAll('.seo-prefix-btn').forEach(btn => {
@@ -4207,6 +4635,28 @@ YÊU CẦU BẮT BUỘC:
               ? 'seo-prefix-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500 text-stone-950 transition'
               : 'seo-prefix-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#211b2c] text-stone-200 hover:bg-amber-500/20 border border-stone-700/80 transition';
           });
+          if (seoEl.tracklist.value.trim() || seoEl.singleTitle.value.trim()) {
+            generateSeoOffline(true);
+          }
+        });
+      });
+
+      function updateContextCountUI() {
+        const badge = document.getElementById('seo-context-count');
+        if (badge) badge.textContent = `${seoState.selectedContexts.size} ngữ cảnh`;
+      }
+
+      document.querySelectorAll('.seo-context-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const ctx = btn.dataset.context;
+          if (seoState.selectedContexts.has(ctx)) {
+            seoState.selectedContexts.delete(ctx);
+            btn.className = 'seo-context-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-[#211b2c] text-stone-300 border border-stone-700/80 hover:border-emerald-500/40 transition';
+          } else {
+            seoState.selectedContexts.add(ctx);
+            btn.className = 'seo-context-btn px-2.5 py-1 rounded-lg text-[11px] font-medium bg-emerald-500/20 text-emerald-200 border border-emerald-500/40 transition';
+          }
+          updateContextCountUI();
           if (seoEl.tracklist.value.trim() || seoEl.singleTitle.value.trim()) {
             generateSeoOffline(true);
           }
@@ -4246,6 +4696,17 @@ YÊU CẦU BẮT BUỘC:
 
       document.getElementById('btn-seo-gen-offline').addEventListener('click', () => generateSeoOffline(false));
       seoEl.btnGenAi.addEventListener('click', generateSeoWithGemini);
+      seoEl.btnCancelAi.addEventListener('click', () => {
+        if (state.activeAbortController) state.activeAbortController.abort();
+      });
+
+      document.getElementById('btn-seo-optimize-tags').addEventListener('click', () => {
+        const list = seoEl.outTags.value.split(',').map(s => s.trim()).filter(Boolean);
+        seoEl.outTags.value = packTagsToLimit(list, 490);
+        updateSeoMetaCounters();
+        updateSeoPreviewAndScore();
+        showToast('Đã lọc trùng & tối ưu thẻ Tag khít dưới 500 ký tự!', 'success');
+      });
 
       seoEl.channelUrl.addEventListener('input', syncChannelLinkToDescription);
       seoEl.channelName.addEventListener('input', syncChannelLinkToDescription);
@@ -4261,10 +4722,29 @@ YÊU CẦU BẮT BUỘC:
       document.getElementById('btn-seo-copy-hashtags').addEventListener('click', () => copyText(seoEl.outHashtags.value, 'Hashtag'));
       document.getElementById('btn-seo-copy-tags').addEventListener('click', () => copyText(seoEl.outTags.value, 'Thẻ Tag YouTube'));
 
+      function getCombinedSeoExportText() {
+        const topTitle = getPrimarySeoTitle();
+        return `TIÊU ĐỀ CHÍNH:\n${topTitle}\n\nCHỮ THUMBNAIL:\n${seoEl.outThumb.value}\n\nBÌNH LUẬN GHIM:\n${seoEl.outPinned.value}\n\nMÔ TẢ:\n${seoEl.outDesc.value}\n\nHASHTAG:\n${seoEl.outHashtags.value}\n\nTHẺ TAG:\n${seoEl.outTags.value}`;
+      }
+
       document.getElementById('btn-seo-copy-all').addEventListener('click', () => {
-        const topTitle = seoState.titles[0] ? seoState.titles[0].title.toUpperCase() : '';
-        const combined = `TIÊU ĐỀ CHÍNH:\n${topTitle}\n\nCHỮ THUMBNAIL:\n${seoEl.outThumb.value}\n\nBÌNH LUẬN GHIM:\n${seoEl.outPinned.value}\n\nMÔ TẢ:\n${seoEl.outDesc.value}\n\nHASHTAG:\n${seoEl.outHashtags.value}\n\nTHẺ TAG:\n${seoEl.outTags.value}`;
-        copyText(combined, 'trọn bộ SEO YouTube');
+        copyText(getCombinedSeoExportText(), 'trọn bộ SEO YouTube');
+      });
+
+      document.getElementById('btn-seo-download-txt').addEventListener('click', () => {
+        const txt = getCombinedSeoExportText();
+        if (!txt.replace(/[A-ZÀ-Ỹ\s:]/gi, '').trim() && !getPrimarySeoTitle()) {
+          showToast('Chưa có dữ liệu SEO để tải xuống.', 'warning');
+          return;
+        }
+        const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'youtube-music-seo-kit.txt';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Đã tải xuống bộ SEO YouTube (.txt)!', 'success');
       });
 
       function hasUnsavedContent() {
@@ -4314,11 +4794,16 @@ YÊU CẦU BẮT BUỘC:
         renderSheetAndAudio();
 
         // Reset Tab 2 (YouTube SEO)
+        seoState.primaryTitleIndex = 0;
         seoEl.tracklist.value = '';
         seoEl.singleTitle.value = '';
+        if (seoEl.artist) seoEl.artist.value = '';
+        if (seoEl.lyricHook) seoEl.lyricHook.value = '';
+        if (seoEl.focusKeyword) seoEl.focusKeyword.value = '';
         seoEl.genre.value = '';
         seoEl.outThumb.value = '';
         seoEl.outPinned.value = '';
+        if (seoEl.abTip) seoEl.abTip.classList.add('hidden');
         seoEl.outDesc.value = '';
         seoEl.outTimestamps.value = '';
         seoEl.totalDuration.textContent = '00:00';
